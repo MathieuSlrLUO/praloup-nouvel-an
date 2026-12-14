@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pra Loup · Nouvel An</title>
+<meta name="description" content="Site d'organisation d'un séjour au ski pour le Nouvel An entre amis. Chacun choisit son personnage illustré, indique ses dates de présence, choisit où dormir dans deux appartements, répond au sondage courses et boissons, s'inscrit aux activités du jour et organise le covoiturage aller et retour. Style affiche de station de ski, rouge et blanc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101a17);--ink:light-dark(#13261f,#eef3f0);--mut:light-dark(#5d6f67,#9fb1a9);--red:#e5322d;--pine:light-dark(#14473a,#3fae8a);--gold:#ffc22e;--card:light-dark(#f4f6f5,#18251f);--line:light-dark(#dfe5e2,#2a3a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}h2{font-size:clamp(28px,5vw,40px);font-weight:800}h3{font-size:19px;font-weight:700}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.mut{color:var(--mut)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1;padding-top:22px;padding-bottom:110px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(36px,7vw,58px);font-weight:800;letter-spacing:-.01em}
+header p{margin:6px 0 0;font-size:17px;opacity:.95}
+.mtn{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
+#meBox{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:40px;padding:6px 16px 6px 6px;border:0;color:#fff}
+#meBox svg{width:46px;height:58px;background:#fff;border-radius:30px}
+#meBox b{display:block;font-size:17px}#meBox span{font-size:13px;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:500;padding:10px 16px;border-radius:30px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+#status{font-size:14px;padding:6px 18px;text-align:center;background:var(--gold);color:#222;display:none}
+main section{display:none;padding:34px 0 60px}main section.on{display:block}
+.lead{font-size:17px;max-width:66ch;margin:10px 0 22px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:30px;padding:10px 20px;min-height:44px;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border-radius:20px;padding:20px}
+label.f{display:block;font-weight:500;font-size:15px;margin:0 0 4px}
+select,input[type=text],input[type=number],input[type=time],textarea{width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:30px;padding:8px 16px;min-height:44px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.mini{display:inline-flex;flex-wrap:wrap;gap:2px;vertical-align:middle}
+.mini svg{width:30px;height:38px;background:var(--card);border-radius:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:30px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Pra Loup · Nouvel An</h1>
+      <p>Du lundi 28 décembre au dimanche 3 janvier · <span id="cd"></span></p>
+    </div>
+    <button id="meBox" type="button" aria-label="Changer de personnage"><span>Choisis ton perso</span></button>
+  </div>
+  <svg class="mtn" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150V96L120 40L210 92L330 18L450 88L560 50L650 96L780 10L900 84L1010 44L1110 90L1200 60V150Z" fill="rgba(255,255,255,.22)"/>
+    <path d="M0 150V118L140 74L250 112L380 60L500 116L640 70L760 114L880 56L1000 108L1100 80L1200 110V150Z" fill="var(--bg)"/>
+    <path d="M380 60L352 75L366 74L380 82L394 73L407 76Z M880 56L852 71L868 70L880 78L893 70L906 72Z M140 74L118 85L132 84L142 90L152 84L162 86Z" fill="var(--bg)"/>
+  </svg>
+</header>
+<div id="status"></div>
+<nav><div class="wrap">
+  <a href="#qui">Qui es-tu ?</a><a href="#dodo">Dates &amp; dodo</a><a href="#bouffe">Bouffe &amp; boissons</a><a href="#activites">Activités</a><a href="#trajets">Trajets</a><a href="#programme">Le 31</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pc{background:var(--card);border:3px solid transparent;border-radius:22px;padding:12px 10px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.pc:hover{transform:translateY(-3px)}
+.pc[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff1f0,#2a1a1a)}
+.pc svg{width:100%;max-width:120px;height:auto;aspect-ratio:100/130}
+.pc b{font-size:18px}.pc small{font-size:13px;color:var(--mut);line-height:1.3}
+.pc .tag{font-size:12px;font-weight:700;color:#fff;background:var(--pine);border-radius:20px;padding:2px 9px}
+#hello{margin-top:26px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.day{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 2px;min-height:58px;font-weight:700;line-height:1.1}
+.day small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.day.in{background:var(--pine);border-color:var(--pine);color:#fff}.day.in small{color:#fff}
+.day.end{background:var(--red);border-color:var(--red);color:#fff}.day.end small{color:#fff}
+</style>
+<section id="qui">
+  <h2>Qui es-tu ?</h2>
+  <p class="lead">Clique sur ton perso. Le site s'en souvient sur cet appareil, et tout ce que tu remplis est visible par toute la bande.</p>
+  <div id="grid"></div>
+  <div id="hello" class="card" hidden>
+    <h3 id="helloT"></h3>
+    <p class="mut small" style="margin:6px 0 0">Touche ton jour d'arrivée, puis ton jour de départ.</p>
+    <div class="days" id="dayPick"></div>
+    <p id="dateTxt" style="margin:0 0 14px;font-weight:500"></p>
+    <div class="chips"><button class="btn" type="button" data-go="dodo">Choisir où je dors</button><button class="btn alt" type="button" data-go="trajets">Mon trajet</button><button class="btn alt" type="button" data-go="bouffe">Sondage bouffe</button></div>
+  </div>
+</section>
+
+<style>
+.plan{display:grid;grid-template-columns:118px minmax(0,1fr);gap:6px 10px;align-items:center}
+.plan .hd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:13px;color:var(--mut);text-align:center}
+.plan .who{display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px}
+.plan .who svg{width:26px;height:34px;flex:none}
+.track{position:relative;height:28px;background:var(--card);border-radius:14px}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:12px;font-size:12px;color:#fff;font-weight:700;padding:0 8px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.cnt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;text-align:center;line-height:1.25}
+.cnt b{display:block;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:10px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.apts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:22px;margin-top:30px}
+.apt{border-radius:24px;overflow:hidden;background:var(--card)}
+.apt>header{padding:18px 20px;color:#fff;background:var(--pine)}
+.apt.b>header{background:var(--red)}
+.apt>header h3{font-size:26px;font-weight:800}
+.apt>header p{margin:4px 0 0;font-size:14px;opacity:.95}
+.beds{display:grid;gap:14px;padding:16px}
+.bed{background:var(--bg);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr)}
+.bed img,.bed .ph{width:100%;height:100%;min-height:120px;object-fit:cover;display:block}
+.bed .ph{background:light-dark(#e8efe9,#1f2d27);display:flex;align-items:center;justify-content:center}
+.bed .in{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bed .occ{display:flex;flex-wrap:wrap;gap:6px}
+.occ span{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:20px;padding:2px 10px 2px 2px;font-size:13px}
+.occ svg{width:24px;height:30px}
+.bed .btn{align-self:flex-start;padding:8px 16px;font-size:15px}
+.mine{outline:3px solid var(--gold);outline-offset:-3px}
+@media(max-width:520px){.bed{grid-template-columns:1fr}.bed img,.bed .ph{height:150px}.plan{grid-template-columns:86px minmax(0,1fr)}.plan .who span{font-size:13px}}
+</style>
+<section id="dodo">
+  <h2>Dates &amp; dodo</h2>
+  <p class="lead">Qui est là quand, et qui dort où. Indique d'abord tes dates (onglet « Qui es-tu ? »), puis clique sur un couchage.</p>
+  <div class="card">
+    <div class="plan" id="plan"></div>
+    <div class="legend"><span><i style="background:var(--pine)"></i>Appart Family</span><span><i style="background:var(--red)"></i>Baisodrome</span><span><i style="background:#8a9a93"></i>Pas encore de lit</span></div>
+  </div>
+  <div class="apts">
+    <div class="apt f"><header><h3>Appartement Family</h3><p>6 personnes max · canapé-lit, couloir, matelas 2 places</p></header><div class="beds" id="bedsF"></div></div>
+    <div class="apt b"><header><h3>Baisodrome</h3><p>L'appart loué · lit gigogne, clic-clac, superposés</p></header><div class="beds" id="bedsB"></div></div>
+  </div>
+</section>
+
+<style>
+.poll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:22px}
+.q{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.q p{margin:0}
+.res{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.rr{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.rb{background:var(--bg);border-radius:10px;height:30px;position:relative;overflow:hidden}
+.rb i{position:absolute;inset:0 auto 0 0;background:var(--pine);border-radius:10px;opacity:.9}
+.rb span{position:relative;padding-left:9px;line-height:30px;font-weight:700;color:var(--ink)}
+.lst{display:grid;gap:6px;font-size:14px}
+.lst div{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:4px 10px 4px 4px}
+.lst svg{width:26px;height:34px;flex:none}
+.nobody{font-size:14px;color:var(--mut)}
+</style>
+<section id="bouffe">
+  <h2>Bouffe &amp; boissons</h2>
+  <p class="lead">Sondage pour s'organiser sur les courses. Le soir du 31 est déjà calé (voir l'onglet « Le 31 »). Tes réponses s'enregistrent dès que tu cliques.</p>
+  <div class="poll" id="poll"></div>
+</section>
+
+<style>
+#actGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
+.dcard{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:18px;margin-bottom:4px}
+.ar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px;align-items:center}
+.ar .chip{text-align:left;font-size:15px;padding:8px 12px}
+.ar .mini svg{width:24px;height:30px}
+</style>
+<section id="activites">
+  <h2>Activités</h2>
+  <p class="lead">Qui fait quoi chaque jour : ski, balade + luge (comme la dernière fois), bowling, patinoire ou chill. Touche une activité pour t'y inscrire, retouche pour te désinscrire.</p>
+  <div id="actGrid"></div>
+</section>
+
+<style>
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:22px;align-items:start}
+.cars{display:grid;gap:14px}
+.car{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:10px}
+.car .top{display:flex;gap:12px;align-items:center}
+.car .top svg{width:46px;height:58px;flex:none;background:var(--bg);border-radius:14px}
+.seats{display:flex;gap:6px;flex-wrap:wrap}
+.seat{width:44px;height:52px;border-radius:12px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center}
+.seat svg{width:36px;height:46px}
+.seat.full{border-style:solid;border-color:var(--pine)}
+.legs{display:flex;gap:8px;margin-bottom:16px}
+#cars>.cars{display:grid;gap:14px}h4{font-size:16px}
+</style>
+<section id="trajets">
+  <h2>Trajets &amp; covoit'</h2>
+  <p class="lead">Aller et retour séparés : on ne rentre pas tous au même endroit. Les conducteurs affichent leurs places libres, les autres montent avec eux en un clic.</p>
+  <div class="tr">
+    <div class="card" id="myTrip"></div>
+    <div id="cars"></div>
+  </div>
+</section>
+
+<style>
+.tl{display:grid;gap:0;max-width:760px;margin-top:10px}
+.st{display:grid;grid-template-columns:90px 26px minmax(0,1fr);gap:14px;align-items:start}
+.st time{font-size:26px;font-weight:800;text-align:right;line-height:1.2}
+.st .dot{width:26px;height:26px;border-radius:50%;background:var(--red);margin-top:4px;position:relative}
+.st:not(:last-child) .dot::after{content:"";position:absolute;left:11px;top:28px;width:4px;height:70px;background:var(--line)}
+.st div p{margin:2px 0 30px}
+.st h3{font-size:24px}
+</style>
+<section id="programme">
+  <h2>Soirée du 31 décembre</h2>
+  <p class="lead">C'est calé : apéro, resto à 21 h, puis boîte.</p>
+  <div class="tl">
+    <div class="st"><time>Avant</time><span class="dot"></span><div><h3>Apéro</h3><p class="mut">On se retrouve tous pour trinquer avant de descendre au resto.</p></div></div>
+    <div class="st"><time>21 h</time><span class="dot"></span><div><h3>Resto</h3><p class="mut">Dîner tous ensemble.</p></div></div>
+    <div class="st"><time>Après</time><span class="dot" style="background:var(--gold)"></span><div><h3>Boîte</h3><p class="mut">Jusqu'à 2027 et au-delà.</p></div></div>
+  </div>
+  <div class="card" style="margin-top:10px"><h3>Présents le 31 au soir</h3><div id="nye" class="mini" style="margin-top:10px"></div><p id="nyeN" class="mut small" style="margin:8px 0 0"></p></div>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+{
+const D=[['lun','28'],['mar','29'],['mer','30'],['jeu','31'],['ven','1er'],['sam','2'],['dim','3']];
+const DN=['lundi 28','mardi 29','mercredi 30','jeudi 31','vendredi 1er','samedi 2','dimanche 3'];
+const PEOPLE=[
+ {id:'julie',n:'Julie',d:'Handballeuse pro',hair:'curly',hc:'#e5bf55',out:'#ff6fa5',pants:'#2d3a6b',item:'ball'},
+ {id:'alexandre',n:'Alexandre',d:'Le surfeur',hair:'surfer',hc:'#f0cf6a',out:'#151a1f',pants:'#151a1f',suit:1,item:'surf'},
+ {id:'julien',n:'Julien',d:'L\'As de la blague',hair:'long',hc:'#4b2c1c',beard:'mous',out:'#ffcf1a',band:'#e5322d',pants:'#33415e',item:'beer'},
+ {id:'leny',n:'Leny',d:'Kendji de Mtp',hair:'buzz',hc:'#3e2618',out:'#242424',pants:'#3b4a6b',sun:1,item:'guitar'},
+ {id:'oce',n:'Océ',d:'La miraculée',hair:'bangs',hc:'#ecc767',out:'#ff5fa2',stripes:1,pants:'#7a4cd9',small:1},
+ {id:'alice',n:'Alice',d:'La Dictatrice',hair:'long',hc:'#f2d27a',out:'#ffd84d',pants:'#4167d8',up:1},
+ {id:'gary',n:'Gary',d:'Vidéaste de charme',hair:'short',hc:'#4a2d1d',beard:'goat',out:'#8c8a5a',pants:'#3b3a30',item:'camera'},
+ {id:'lucie',n:'Lucie',d:'Tire à balle réelle',hair:'shoulder',hc:'#8a5a32',out:'#5b6b3a',pants:'#3d4a26',item:'gun'},
+ {id:'jules',n:'Jules',d:'Le gendarme aux petits mots',hair:'buzz',hc:'#8a5a32',out:'#1f2d5c',pants:'#1f2d5c',kepi:1},
+ {id:'remi',n:'Rémi',d:'Choppeur',hair:'curly',hc:'#8a5a32',mid:1,out:'#0f8f9a',pants:'#0d5c63',mask:1},
+ {id:'martin',n:'Martin',d:'Pierre Richard',hair:'buzz',hc:'#8a5a32',out:'#f4f4f4',pants:'#3b4a6b',muscle:1,cast:1},
+ {id:'flo',n:'Flo',d:'L\'homme qui brise des skis',hair:'short',hc:'#6b4528',out:'#ff7a00',vest:1,pants:'#2b2f3a',item:'ski'},
+ {id:'mathieu',n:'Mathieu',d:'Le surfeur de 3 cm',hair:'longc',hc:'#4a2c1d',beard:'beard',out:'#e5322d',pants:'#22303f',item:'snow'}
+];
+const BY=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const SK='#f1c6a0';
+function curls(c,yb){let s='';for(let a=0;a<=12;a++){const t=Math.PI*(1+a/12);s+=`<circle cx="${(50+17*Math.cos(t)).toFixed(1)}" cy="${(31+15*Math.sin(t)).toFixed(1)}" r="5.5" fill="${c}"/>`}for(let y=34;y<=yb;y+=7)s+=`<circle cx="32" cy="${y}" r="5.5" fill="${c}"/><circle cx="68" cy="${y}" r="5.5" fill="${c}"/>`;return s}
+function av(id){
+ const p=BY[id];if(!p)return'';const h=p.hc,o=p.out;let s='';
+ const back={long:`<path d="M31 32Q29 11 50 13Q71 11 69 32L73 66Q50 60 27 66Z" fill="${h}"/>`,longc:`<path d="M31 32Q29 11 50 13Q71 11 69 32Q73 46 70 60Q74 64 66 64Q50 58 34 64Q26 64 30 60Q27 46 31 32Z" fill="${h}"/>`,shoulder:`<path d="M31 32Q29 12 50 13Q71 12 69 32L70 54Q50 50 30 54Z" fill="${h}"/>`,surfer:`<path d="M31 32Q29 12 50 13Q71 12 69 32L69 48Q50 45 31 48Z" fill="${h}"/>`,bangs:`<path d="M32 32Q30 12 50 13Q70 12 68 32L69 58Q50 55 31 58Z" fill="${h}"/>`,curly:curls(h,p.mid?44:60)};
+ s+=back[p.hair]||'';
+ if(p.cast)s+=`<path d="M23 86L18 124" stroke="#9aa4ad" stroke-width="3" stroke-linecap="round"/><path d="M16 88H28" stroke="#9aa4ad" stroke-width="3" stroke-linecap="round"/>`;
+ // legs
+ s+=p.cast?`<rect x="37" y="86" width="12" height="34" rx="5" fill="#fafafa" stroke="#cfd5da"/><path d="M38 96H48M38 104H48M38 112H48" stroke="#cfd5da"/>`:`<rect x="38" y="86" width="10" height="32" rx="4" fill="${p.pants}"/><ellipse cx="42" cy="120" rx="7" ry="3.5" fill="#2a2a2a"/>`;
+ s+=`<rect x="52" y="86" width="10" height="32" rx="4" fill="${p.pants}"/><ellipse cx="58" cy="120" rx="7" ry="3.5" fill="#2a2a2a"/>`;
+ // torso
+ const tx=p.muscle?29:32,tw=p.muscle?42:36;
+ s+=`<rect x="${tx}" y="50" width="${tw}" height="40" rx="12" fill="${o}"/>`;
+ if(p.suit)s+=`<path d="M36 56V86M64 56V86" stroke="#2aa7d8" stroke-width="3"/>`;
+ if(p.band)s+=`<rect x="33" y="64" width="34" height="7" fill="${p.band}"/>`;
+ if(p.stripes)s+=`<rect x="34" y="60" width="32" height="5" fill="#ffd400"/><rect x="34" y="69" width="32" height="5" fill="#19c3b0"/><rect x="34" y="78" width="32" height="5" fill="#7a4cd9"/>`;
+ if(p.vest)s+=`<rect x="33" y="68" width="34" height="3.5" fill="#d7dde2"/><rect x="33" y="76" width="34" height="3.5" fill="#d7dde2"/><text x="50" y="63" font-size="7" font-weight="800" text-anchor="middle" fill="#222" font-family="Rubik,sans-serif">SÉCU</text>`;
+ if(p.kepi)s+=`<path d="M41 52L50 62L59 52" stroke="#e9c24a" stroke-width="2" fill="none"/><circle cx="50" cy="70" r="1.6" fill="#e9c24a"/><circle cx="50" cy="78" r="1.6" fill="#e9c24a"/>`;
+ if(p.muscle)s+=`<path d="M40 58Q45 62 50 58Q55 62 60 58" stroke="#d9d9d9" fill="none" stroke-width="1.5"/>`;
+ // items behind hand
+ const it={
+  surf:`<g transform="rotate(8 84 70)"><ellipse cx="84" cy="70" rx="7.5" ry="38" fill="#fff" stroke="#16a3c9" stroke-width="2"/><path d="M84 34V106" stroke="#ff6b3d" stroke-width="2"/></g>`,
+  beer:`<rect x="71" y="74" width="12" height="16" rx="2" fill="#f2b61f" stroke="#fff" stroke-width="1.5"/><rect x="70" y="70" width="14" height="6" rx="3" fill="#fff"/><path d="M83 78h4v8h-4" stroke="#fff" stroke-width="2" fill="none"/>`,
+  guitar:`<g transform="rotate(-48 58 76)"><rect x="56" y="34" width="5" height="34" rx="1" fill="#5a3418"/><rect x="55" y="30" width="7" height="6" rx="1" fill="#3a200e"/><ellipse cx="58.5" cy="82" rx="11" ry="10" fill="#d0782f"/><ellipse cx="58.5" cy="70" rx="8" ry="7" fill="#d0782f"/><circle cx="58.5" cy="74" r="3" fill="#3a200e"/></g>`,
+  camera:`<rect x="67" y="75" width="18" height="12" rx="2" fill="#222"/><circle cx="76" cy="81" r="4.5" fill="#4b5563" stroke="#a3acb6" stroke-width="1.5"/><rect x="69" y="72" width="6" height="3" fill="#222"/><circle cx="82" cy="77" r="1.2" fill="#e5322d"/>`,
+  gun:`<g transform="rotate(-18 72 82)"><rect x="55" y="77" width="32" height="7" rx="2" fill="#2b2b2b"/><rect x="85" y="79" width="10" height="3" fill="#2b2b2b"/><rect x="64" y="83" width="6" height="11" rx="1" fill="#2b2b2b"/><rect x="75" y="83" width="4" height="8" fill="#2b2b2b"/><rect x="50" y="78" width="7" height="9" rx="2" fill="#6b4a2b"/></g>`,
+  ski:`<rect x="77" y="50" width="5" height="34" rx="2.5" fill="#1f7ae0" transform="rotate(8 80 67)"/><path d="M77 84l2 3 2-3 2 3" stroke="#1f7ae0" stroke-width="1.5" fill="none"/><rect x="84" y="96" width="5" height="22" rx="1" fill="#1f7ae0" transform="rotate(-32 86 106)"/>`,
+  ball:`<circle cx="79" cy="80" r="9" fill="#fff" stroke="#e5322d" stroke-width="1.8"/><path d="M70.5 78Q79 73 87.5 78M79 71Q73 80 79 89M79 71Q85 80 79 89" stroke="#1f7ae0" stroke-width="1.6" fill="none"/>`,
+  snow:`<rect x="76" y="44" width="13" height="74" rx="6.5" fill="#19b38a"/><path d="M78 66H87M78 96H87" stroke="#fff" stroke-width="3"/><circle cx="82.5" cy="81" r="3" fill="#ffc22e"/>`
+ };
+ s+=it[p.item]||'';
+ // arms
+ const ac=p.muscle?SK:o,aw=p.muscle?11:9;
+ if(p.up){s+=`<path d="M36 57L22 24M64 57L78 24" stroke="${ac}" stroke-width="${aw}" stroke-linecap="round"/><circle cx="21" cy="21" r="5" fill="${SK}"/><circle cx="79" cy="21" r="5" fill="${SK}"/><path d="M12 10l2 4 4 1-4 1-2 4-1-4-4-1 4-1zM88 8l2 4 4 1-4 1-2 4-1-4-4-1 4-1z" fill="#ffc22e"/>`}
+ else s+=`<path d="M36 57L25 84M64 57L75 84" stroke="${ac}" stroke-width="${aw}" stroke-linecap="round"/><circle cx="25" cy="86" r="5" fill="${SK}"/><circle cx="75" cy="86" r="5" fill="${SK}"/>`;
+ // head
+ s+=`<rect x="46" y="44" width="8" height="8" fill="${SK}"/><circle cx="34" cy="35" r="3.5" fill="${SK}"/><circle cx="66" cy="35" r="3.5" fill="${SK}"/><circle cx="50" cy="33" r="16" fill="${SK}"/>`;
+ s+=`<circle cx="44" cy="34" r="1.9" fill="#2a1a12"/><circle cx="56" cy="34" r="1.9" fill="#2a1a12"/><circle cx="41" cy="40" r="2.6" fill="#ff8a80" opacity=".45"/><circle cx="59" cy="40" r="2.6" fill="#ff8a80" opacity=".45"/>`;
+ if(p.beard==='beard')s+=`<path d="M35 36Q36 51 50 51Q64 51 65 36Q62 46 50 47Q38 46 35 36Z" fill="${h}"/>`;
+ s+=`<path d="M45 42.5Q50 47 55 42.5" stroke="#7a2b20" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+ if(p.beard)s+=`<path d="M43 40.5Q47 37.5 50 39.5Q53 37.5 57 40.5Q53 42 50 41Q47 42 43 40.5Z" fill="${h}"/>`;
+ if(p.beard==='goat')s+=`<path d="M46.5 46.5Q50 54 53.5 46.5Z" fill="${h}"/>`;
+ const front={short:`<path d="M33 31Q33 15 50 15Q67 15 67 31Q60 22 50 23Q40 22 33 31Z" fill="${h}"/>`,buzz:`<path d="M34 28Q35 16 50 16Q65 16 66 28Q58 21 50 21Q42 21 34 28Z" fill="${h}"/>`,long:`<path d="M33 33Q32 14 50 14Q68 14 67 33Q62 20 48 22Q40 24 33 33Z" fill="${h}"/>`,longc:`<path d="M33 33Q32 14 50 14Q68 14 67 33Q63 21 54 23Q47 19 42 24Q36 26 33 33Z" fill="${h}"/>`,shoulder:`<path d="M33 33Q32 14 50 14Q68 14 67 33Q60 21 50 22Q40 21 33 33Z" fill="${h}"/>`,surfer:`<path d="M33 32Q32 14 50 14Q68 14 67 30Q58 18 44 26Q38 29 33 32Z" fill="${h}"/>`,bangs:`<path d="M34 30Q33 14 50 14Q67 14 66 30Z" fill="${h}"/>`,curly:''};
+ s+=front[p.hair]||'';
+ if(p.sun)s+=`<rect x="38.5" y="30.5" width="10" height="7" rx="2.5" fill="#111"/><rect x="51.5" y="30.5" width="10" height="7" rx="2.5" fill="#111"/><path d="M48 33H52M34 32H38.5M61.5 32H66" stroke="#111" stroke-width="1.5"/>`;
+ if(p.mask)s+=`<path d="M34 32H66" stroke="#222" stroke-width="3"/><rect x="37" y="27" width="26" height="13" rx="6" fill="#9be7ff" fill-opacity=".75" stroke="#ff7a00" stroke-width="2.5"/><path d="M65 36H71V10" stroke="#ffd400" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+ if(p.kepi)s+=`<path d="M35 23L37 9H63L65 23Z" fill="#1d2a5a"/><rect x="33" y="21" width="34" height="4" rx="1.5" fill="#111"/><rect x="36" y="18" width="28" height="2" fill="#c9ced6"/><circle cx="50" cy="13.5" r="3" fill="#e9c24a"/>`;
+ const g=p.small?`<g transform="translate(6 13) scale(.88)">${s}</g>`:s;
+ return `<svg viewBox="0 0 100 130" role="img" aria-label="${p.n}">${g}</svg>`;
+}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const toastEl=$('#toast');let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2200)}
+
+/* ---------- state ---------- */
+let me=null;try{me=localStorage.getItem('pl-me')}catch(e){}
+if(!BY[me])me=null;
+let P={},db=null,ready=false,created=new Set(),chain=Promise.resolve();
+const st=$('#status');
+function status(m){st.textContent=m;st.style.display=m?'block':'none'}
+const mine=()=>P[me]||{};
+function save(patch){
+ if(!me){toast('Choisis d\'abord ton perso');location.hash='qui';return}
+ if(!db){toast('Base de données pas configurée');return}
+ if(!ready){toast('Connexion en cours, réessaie dans un instant');return}
+ const id=me;
+ chain=chain.then(async()=>{
+  const ref=db.doc('people/'+id);
+  const body={...patch,at:Date.now()};
+  try{
+   await ref.set(body,{merge:true});
+  }catch(e){toast('Pas enregistré, réessaie')}
+ });
+}
+
+/* ---------- nights / beds ---------- */
+const nightsOf=x=>{const r=[];if(x&&x.arr!=null&&x.dep!=null)for(let i=x.arr;i<x.dep;i++)r.push(i);return r};
+const BEDS=[
+ {id:'f-canape',apt:'f',n:'Canapé-lit',d:'Dans le séjour, 2 places',cap:2,ic:'sofa'},
+ {id:'f-couloir',apt:'f',n:'Le couloir',d:'Deux places dans le couloir',cap:2,ic:'hall'},
+ {id:'f-matelas',apt:'f',n:'Matelas 2 places',d:'Un matelas double à poser',cap:2,ic:'mat'},
+ {id:'b-gigogne',apt:'b',n:'Lit gigogne',d:'Le lit blanc à pois rouges, se déplie en 2 places',cap:2,img:'gigogne.jpg'},
+ {id:'b-clic',apt:'b',n:'Clic-clac rouge',d:'Canapé-lit du séjour, 2 places',cap:2,img:'sejour.jpg'},
+ {id:'b-haut',apt:'b',n:'Superposé du haut',d:'Pour celui qui n\'a pas peur de tomber',cap:1,img:'superpose.jpg'},
+ {id:'b-bas',apt:'b',n:'Superposé du bas',d:'Accès direct, pas d\'échelle',cap:1,img:'superpose.jpg'},
+ {id:'b-sol',apt:'b',n:'Matelas au sol',d:'Solution de secours, prévoir un matelas',cap:4}
+];
+const BED=Object.fromEntries(BEDS.map(b=>[b.id,b]));
+function load(bed,night,except){return Object.entries(P).filter(([id,x])=>id!==except&&x.bed===bed&&nightsOf(x).includes(night)).length}
+function fullNights(bed,who){const b=BED[bed];return nightsOf(P[who]||{}).filter(n=>load(bed,n,who)>=b.cap)}
+
+/* ---------- render: qui ---------- */
+function renderGrid(){
+ $('#grid').innerHTML=PEOPLE.map(p=>{const x=P[p.id]||{};const t=x.arr!=null&&x.dep!=null?`${D[x.arr][1]} → ${D[x.dep][1]}`:'';
+  return `<button type="button" class="pc" data-me="${p.id}" aria-pressed="${p.id===me}">${av(p.id)}<b>${p.n}</b><small>${p.d}</small>${t?`<span class="tag">${t}</span>`:''}</button>`}).join('');
+}
+function renderMe(){
+ const b=$('#meBox');
+ b.innerHTML=me?`${av(me)}<span><b>${BY[me].n}</b><span>changer</span></span>`:'<span><b>Choisis ton perso</b></span>';
+ const h=$('#hello');h.hidden=!me;if(!me)return;
+ const x=mine();
+ $('#helloT').textContent=`Salut ${BY[me].n} ! Tu es là quand ?`;
+ $('#dayPick').innerHTML=D.map((d,i)=>{let c='';if(x.arr!=null&&x.dep!=null&&i>=x.arr&&i<=x.dep)c=i===x.dep?'end':'in';else if(pick===i)c='in';return `<button type="button" class="day ${c}" data-day="${i}"><small>${d[0]}</small>${d[1]}</button>`}).join('');
+ $('#dateTxt').textContent=pick!=null?`Arrivée ${DN[pick]} : touche maintenant ton jour de départ.`:(x.arr!=null&&x.dep!=null?`Tu arrives ${DN[x.arr]} et tu repars ${DN[x.dep]} : ${x.dep-x.arr} nuit${x.dep-x.arr>1?'s':''}.`:'Pas encore de dates.');
+}
+let pick=null;
+
+/* ---------- render: dodo ---------- */
+function renderPlan(){
+ const col=x=>x.bed?(BED[x.bed]?.apt==='f'?'var(--pine)':'var(--red)'):'#8a9a93';
+ let s=`<span></span><div class="hd">${D.map(d=>`<span>${d[0]}<br><b>${d[1]}</b></span>`).join('')}</div>`;
+ PEOPLE.forEach(p=>{const x=P[p.id]||{};const has=x.arr!=null&&x.dep!=null;
+  s+=`<div class="who${p.id===me?' mine':''}" style="border-radius:10px">${av(p.id)}<span>${p.n}</span></div><div class="track">${has?`<div class="bar" style="left:${(x.arr+.5)/7*100}%;width:${(x.dep-x.arr)/7*100}%;background:${col(x)}">${esc(x.bed?BED[x.bed]?.n:'')}</div>`:'<span class="mut small" style="padding-left:10px;line-height:28px">dates ?</span>'}</div>`});
+ s+=`<span class="small mut">Par nuit</span><div class="cnt">${D.map((d,i)=>{if(i===6)return'<span></span>';const f=Object.values(P).filter(x=>x.bed&&BED[x.bed]?.apt==='f'&&nightsOf(x).includes(i)).length,b=Object.values(P).filter(x=>x.bed&&BED[x.bed]?.apt==='b'&&nightsOf(x).includes(i)).length,t=Object.values(P).filter(x=>nightsOf(x).includes(i)).length;return `<span><b>${t}</b><span style="color:var(--pine)">F ${f}/6</span><br><span style="color:var(--red)">B ${b}</span></span>`}).join('')}</div>`;
+ $('#plan').innerHTML=s;
+}
+const ICON={
+ sofa:`<svg viewBox="0 0 120 80" width="110" aria-hidden="true"><rect x="10" y="22" width="100" height="30" rx="10" fill="#14473a"/><rect x="4" y="34" width="20" height="32" rx="8" fill="#0f382d"/><rect x="96" y="34" width="20" height="32" rx="8" fill="#0f382d"/><rect x="20" y="44" width="80" height="20" rx="6" fill="#1d5c4b"/><rect x="28" y="30" width="22" height="14" rx="6" fill="#e5322d"/><rect x="70" y="30" width="22" height="14" rx="6" fill="#ffc22e"/></svg>`,
+ hall:`<svg viewBox="0 0 120 80" width="110" aria-hidden="true"><path d="M30 6H90L110 76H10Z" fill="#c9d4ce"/><rect x="50" y="10" width="20" height="30" fill="#8a9a93"/><rect x="20" y="52" width="34" height="18" rx="5" fill="#14473a"/><rect x="66" y="52" width="34" height="18" rx="5" fill="#14473a"/><rect x="23" y="48" width="12" height="7" rx="3" fill="#fff"/><rect x="85" y="48" width="12" height="7" rx="3" fill="#fff"/></svg>`,
+ mat:`<svg viewBox="0 0 120 80" width="110" aria-hidden="true"><rect x="10" y="40" width="100" height="24" rx="8" fill="#14473a"/><rect x="10" y="36" width="100" height="14" rx="7" fill="#e8efe9" stroke="#14473a" stroke-width="2"/><rect x="18" y="26" width="34" height="14" rx="7" fill="#fff" stroke="#c9d4ce"/><rect x="68" y="26" width="34" height="14" rx="7" fill="#fff" stroke="#c9d4ce"/></svg>`
+};
+function renderBeds(){
+ const x=mine(),has=x.arr!=null&&x.dep!=null;
+ const card=b=>{
+  const occ=Object.entries(P).filter(([,y])=>y.bed===b.id).map(([id,y])=>`<span>${av(id)}${esc(BY[id]?.n)} <span class="mut">${y.arr!=null?D[y.arr][1]+'→'+D[y.dep][1]:''}</span></span>`).join('');
+  const isMine=x.bed===b.id;let btn;
+  if(!me)btn=`<button class="btn alt" data-go="qui">Choisis ton perso</button>`;
+  else if(isMine)btn=`<button class="btn alt" data-bed="">Libérer ma place</button>`;
+  else if(!has)btn=`<button class="btn alt" data-go="qui">Indique tes dates d'abord</button>`;
+  else{const f=fullNights(b.id,me);btn=f.length?`<button class="btn" disabled>Complet le ${f.map(n=>D[n][1]).join(', ')}</button>`:`<button class="btn" data-bed="${b.id}">Je dors ici</button>`}
+  const media=b.img?`<img src="${b.img}" alt="${b.n}" loading="lazy">`:`<div class="ph">${ICON[b.ic]||ICON.mat}</div>`;
+  return `<div class="bed${isMine?' mine':''}">${media}<div class="in"><h3>${b.n} <span class="mut small">· ${b.cap} place${b.cap>1?'s':''}</span></h3><span class="small mut">${b.d}</span><div class="occ">${occ||'<span class="nobody" style="background:none;padding:0">Personne pour l\'instant</span>'}</div>${btn}</div></div>`;
+ };
+ $('#bedsF').innerHTML=BEDS.filter(b=>b.apt==='f').map(card).join('');
+ $('#bedsB').innerHTML=BEDS.filter(b=>b.apt==='b').map(card).join('');
+}
+
+/* ---------- render: bouffe ---------- */
+const Q=[
+ {k:'courses',t:'Les courses, on fait comment ?',o:[['drive','Un gros drive pour tout le monde'],['chacun','Chacun ramène ses trucs'],['mix','Drive pour la base + chacun ses extras']]},
+ {k:'boit',t:'Tu bois de l\'alcool ?',o:[['oui','Oui, carrément'],['peu','Un peu'],['non','Non']]},
+ {k:'alcool',t:'Tu ramènes de l\'alcool ?',o:[['oui','Oui'],['non','Non']],txt:'Quoi ? (bières, vin, champagne, génépi…)'},
+ {k:'cadeaux',t:'Tu ramènes des petites surprises à grignoter ?',o:[['oui','Oui'],['non','Non']],txt:'Quoi ? (fromages, saucisson, chocolats, spécialités de chez toi…)'},
+ {k:'plats',t:'Les repas du soir qui te tentent',sub:'Que des plats faciles pour 13, presque tous sans four (pas sûr qu\'il y en ait un au Baisodrome).',multi:1,o:[['raclette','Raclette'],['fondue','Fondue savoyarde'],['chili','Chili con carne'],['pates','Pâtes géantes carbo ou bolo'],['curry','Curry de poulet et riz'],['risotto','Risotto aux champignons'],['planche','Soupe + planche fromage-charcut\''],['tartiflette','Tartiflette (four)']]},
+ {k:'regime',t:'Allergies, régime, trucs que tu ne manges pas',free:'Ex. végé, pas de champignons…'}
+];
+function renderPollForm(){
+ const f=(mine().food)||{};
+ $('#poll').innerHTML=Q.map(q=>{
+  let c='';
+  if(q.o)c+=`<div class="chips">${q.o.map(([v,l])=>{const on=q.multi?(f[q.k]||[]).includes(v):f[q.k]===v;return `<button type="button" class="chip" data-q="${q.k}" data-v="${v}" aria-pressed="${on}">${l}</button>`}).join('')}</div>`;
+  if(q.txt)c+=`<input type="text" data-t="${q.k}Txt" placeholder="${q.txt}" value="${esc(f[q.k+'Txt'])}" ${f[q.k]==='oui'?'':'hidden'}>`;
+  if(q.free)c+=`<input type="text" data-t="${q.k}" placeholder="${q.free}" value="${esc(f[q.k])}">`;
+  return `<div class="q"><h3>${q.t}</h3>${q.sub?`<p class="small mut">${q.sub}</p>`:''}${me?c:'<p class="mut small">Choisis ton perso pour répondre.</p>'}<div class="res" id="r-${q.k}"></div></div>`}).join('');
+ renderPollRes();
+}
+function renderPollRes(){
+ const all=PEOPLE.map(p=>[p.id,(P[p.id]||{}).food||{}]);
+ Q.forEach(q=>{
+  const el=$('#r-'+q.k);if(!el)return;let s='';
+  if(q.o&&!q.txt){const tot=all.filter(([,f])=>q.multi?(f[q.k]||[]).length:f[q.k]).length;
+   s=q.o.map(([v,l])=>{const ids=all.filter(([,f])=>q.multi?(f[q.k]||[]).includes(v):f[q.k]===v).map(a=>a[0]);const pc=tot?ids.length/(q.multi?all.length:tot)*100:0;
+    return `<div class="rr"><span>${l}</span><div><div class="rb"><i style="width:${pc}%"></i><span>${ids.length}</span></div>${ids.length?`<div class="mini" style="margin-top:4px">${ids.map(av).join('')}</div>`:''}</div></div>`}).join('');
+   if(!tot)s='<span class="nobody">Pas encore de réponse</span>';
+  }else if(q.txt){const y=all.filter(([,f])=>f[q.k]==='oui'),n=all.filter(([,f])=>f[q.k]==='non');
+   s=y.length?`<div class="lst">${y.map(([id,f])=>`<div>${av(id)}<span><b>${BY[id].n}</b> ${f[q.k+'Txt']?'· '+esc(f[q.k+'Txt']):'<span class="mut">· pas encore dit quoi</span>'}</span></div>`).join('')}</div>`:'<span class="nobody">Personne pour l\'instant</span>';
+   if(n.length)s+=`<span class="small mut">Non : ${n.map(([id])=>BY[id].n).join(', ')}</span>`;
+  }else{const y=all.filter(([,f])=>f[q.k]);s=y.length?`<div class="lst">${y.map(([id,f])=>`<div>${av(id)}<span><b>${BY[id].n}</b> · ${esc(f[q.k])}</span></div>`).join('')}</div>`:'<span class="nobody">Rien de signalé</span>'}
+  el.innerHTML=s;
+ });
+}
+
+/* ---------- render: trajets ---------- */
+const MODES=[['voiture','En voiture, je conduis'],['passager','Je cherche une place en covoit'],['train','En train'],['bus','En bus'],['autre','Autre']];
+const tripOf=id=>((P[id]||{}).trip)||{};
+function leg(t,l){
+ if(l==='out')return{mode:t.mode,seats:t.seats,with:t.with,city:t.from,day:t.outDay,time:t.outTime};
+ const inh=!t.backMode;
+ return{mode:t.backMode||t.mode,seats:inh?t.seats:t.backSeats,with:inh?t.with:t.backWith,city:t.backTo||t.from,day:t.backDay,time:t.backTime};
+}
+const K={out:{mode:'mode',seats:'seats',with:'with',city:'from',day:'outDay',time:'outTime'},back:{mode:'backMode',seats:'backSeats',with:'backWith',city:'backTo',day:'backDay',time:'backTime'}};
+function renderTripForm(){
+ const el=$('#myTrip');
+ if(!me){el.innerHTML='<h3>Mon trajet</h3><p class="mut">Choisis ton perso pour remplir ton trajet.</p><button class="btn" data-go="qui">Qui es-tu ?</button>';return}
+ const x=mine(),t=x.trip||{};
+ const block=l=>{const g=leg(t,l),k=K[l],isOut=l==='out';
+  const drivers=PEOPLE.filter(p=>p.id!==me&&leg(tripOf(p.id),l).mode==='voiture');
+  const dsel=`<select id="d-${l}" data-tr="${k.day}"><option value="">—</option>${D.map((d,i)=>`<option value="${i}" ${String(g.day??(isOut?x.arr:x.dep)??'')===String(i)?'selected':''}>${DN[i]}</option>`).join('')}</select>`;
+  return `<div style="display:grid;gap:14px;${isOut?'':'border-top:2px solid var(--line);padding-top:18px;margin-top:6px'}">
+  <h3>${isOut?'Aller':'Retour'}</h3>
+  <div><label class="f" for="c-${l}">${isOut?'Je pars de':'Je rentre à'}</label><input id="c-${l}" type="text" data-tr="${k.city}" placeholder="${isOut?'Ville de départ':esc(t.from?'Par défaut : '+t.from:'Ville d\'arrivée au retour')}" value="${esc(isOut?t.from:t.backTo)}"></div>
+  <div><span class="f" style="font-weight:500;font-size:15px">Comment</span>${!isOut&&!t.backMode?'<p class="small mut" style="margin:0 0 6px">Pareil qu\'à l\'aller tant que tu ne changes rien.</p>':''}<div class="chips">${MODES.map(([v,lb])=>`<button type="button" class="chip" data-mode="${v}" data-leg="${l}" aria-pressed="${g.mode===v}">${lb}</button>`).join('')}</div></div>
+  ${g.mode==='voiture'?`<div><label class="f" for="s-${l}">Places libres pour des passagers</label><input id="s-${l}" type="number" min="0" max="8" data-tr="${k.seats}" value="${esc(g.seats??'')}" placeholder="0 à 8"></div>`:''}
+  ${g.mode==='passager'?`<div><label class="f" for="w-${l}">Je monte avec</label><select id="w-${l}" data-tr="${k.with}"><option value="">Personne encore</option>${drivers.map(p=>{const c=leg(tripOf(p.id),l).city;return `<option value="${p.id}" ${g.with===p.id?'selected':''}>${p.n}${c?(isOut?' (depuis ':' (vers ')+esc(c)+')':''}</option>`}).join('')}</select></div>`:''}
+  <div class="row"><div><label class="f" for="d-${l}">Le</label>${dsel}</div><div><label class="f" for="t-${l}">Heure de départ</label><input id="t-${l}" type="time" data-tr="${k.time}" value="${esc(g.time)}"></div></div></div>`};
+ el.innerHTML=`<h3 style="margin-bottom:14px;font-size:24px">Mon trajet, ${BY[me].n}</h3>${block('out')}${block('back')}
+ <div style="margin-top:14px"><label class="f" for="trNote">Un mot (arrêts possibles, coffre plein de skis…)</label><textarea id="trNote" data-tr="note">${esc(t.note)}</textarea></div>`;
+}
+function renderCarsLeg(l){
+ const isOut=l==='out';
+ const drivers=PEOPLE.filter(p=>leg(tripOf(p.id),l).mode==='voiture');
+ const cars=drivers.length?drivers.map(p=>{const t=tripOf(p.id),g=leg(t,l),n=+g.seats||0;
+  const pass=PEOPLE.filter(q=>{const h=leg(tripOf(q.id),l);return h.mode==='passager'&&h.with===p.id});
+  let seats='';for(let i=0;i<Math.max(n,pass.length);i++){const q=pass[i];seats+=`<div class="seat${q?' full':''}" title="${q?BY[q.id].n:'libre'}">${q?av(q.id):''}</div>`}
+  const mg=leg(tripOf(me),l),meIn=mg.mode==='passager'&&mg.with===p.id;
+  const btn=!me||me===p.id?'':meIn?`<button class="btn alt" data-ride="" data-leg="${l}">Je descends</button>`:pass.length<n?`<button class="btn" data-ride="${p.id}" data-leg="${l}">Je monte avec ${p.n}</button>`:'';
+  const pl=pass.length?`<div class="small">${pass.map(q=>{const c=leg(tripOf(q.id),l).city;return `${BY[q.id].n}${c?(isOut?' (depuis ':' (vers ')+esc(c)+')':''}`}).join(' · ')}</div>`:'';
+  return `<div class="car"><div class="top">${av(p.id)}<div><b>${p.n}</b> <span class="mut">${isOut?'depuis':'vers'} ${esc(g.city||'?')}</span><div class="small mut">${g.day!==undefined&&g.day!==''?DN[g.day]:'date ?'}${g.time?' à '+esc(g.time):''}</div></div></div>
+  <div class="seats">${seats||'<span class="nobody">Pas de place indiquée</span>'}</div>${pl}<div class="small"><b>${Math.max(n-pass.length,0)}</b> place${n-pass.length>1?'s':''} libre${n-pass.length>1?'s':''}</div>${t.note?`<div class="small mut">${esc(t.note)}</div>`:''}${btn}</div>`}).join(''):'<p class="nobody">Aucun conducteur déclaré pour l\'instant.</p>';
+ const ml=Object.fromEntries(MODES);
+ const w=PEOPLE.filter(p=>{const g=leg(tripOf(p.id),l);return g.mode&&g.mode!=='voiture'&&!(g.mode==='passager'&&g.with&&leg(tripOf(g.with),l).mode==='voiture')});
+ const wl=w.length?w.map(p=>{const g=leg(tripOf(p.id),l);return `<div>${av(p.id)}<span><b>${p.n}</b> · ${esc(ml[g.mode]||'')}${g.city?(isOut?' · depuis ':' · vers ')+esc(g.city):''}</span></div>`}).join(''):'<p class="nobody">Personne.</p>';
+ return `<h3 style="margin-bottom:12px">Voitures ${isOut?'aller':'retour'}</h3><div class="cars">${cars}</div><h4 style="margin:18px 0 10px">Sans voiture ${isOut?'à l\'aller':'au retour'}</h4><div class="lst">${wl}</div>`;
+}
+function renderCars(){
+ const silent=PEOPLE.filter(p=>!tripOf(p.id).mode).map(p=>p.n);
+ $('#cars').innerHTML=`<div class="legs"><button type="button" class="chip" data-legtab="out" aria-pressed="${legTab==='out'}">Aller</button><button type="button" class="chip" data-legtab="back" aria-pressed="${legTab==='back'}">Retour</button></div>${renderCarsLeg(legTab)}${silent.length?`<p class="small mut" style="margin:14px 0 0">Pas encore répondu : ${silent.join(', ')}</p>`:''}`;
+}
+let legTab='out';
+
+/* ---------- render: activités ---------- */
+const ACTS=[['ski','Ski / snow'],['luge','Balade + luge'],['bowling','Bowling'],['patin','Patinoire'],['chill','Chill à l\'appart']];
+function renderAct(){
+ $('#actGrid').innerHTML=D.map((d,i)=>{
+  const here=PEOPLE.filter(p=>{const x=P[p.id];return x&&x.arr!=null&&x.dep!=null&&i>=x.arr&&i<=x.dep}).length;
+  return `<div class="dcard"><div class="dh"><b>${DN[i]}</b><span class="small mut">${i===3?'Réveillon le soir · ':''}${here} présent${here>1?'s':''}</span></div>${ACTS.map(([k,lb])=>{
+   const ids=PEOPLE.filter(p=>((((P[p.id]||{}).act)||{})[i]||[]).includes(k)).map(p=>p.id);
+   const on=me&&ids.includes(me);
+   return `<div class="ar"><button type="button" class="chip" data-act="${k}" data-aday="${i}" aria-pressed="${!!on}">${lb}${ids.length?' · '+ids.length:''}</button><div class="mini">${ids.map(av).join('')}</div></div>`}).join('')}</div>`}).join('');
+}
+
+/* ---------- render: programme ---------- */
+function renderNye(){const ids=PEOPLE.filter(p=>nightsOf(P[p.id]).includes(3)).map(p=>p.id);$('#nye').innerHTML=ids.map(av).join('');$('#nyeN').textContent=ids.length?`${ids.length} personne${ids.length>1?'s':''} pour l'instant`:'Personne n\'a encore mis ses dates.'}
+
+/* ---------- refresh ---------- */
+function fillFocused(){ /* keeps focused fields intact */ }
+function renderAll(full){
+ renderGrid();renderMe();renderPlan();renderBeds();renderNye();renderCars();renderAct();
+ const a=document.activeElement;const typing=a&&(a.matches('input,textarea,select'));
+ if(full||!typing){renderPollForm();renderTripForm()}else{renderPollRes()}
+}
+
+/* ---------- routing ---------- */
+const TABS=['qui','dodo','bouffe','activites','trajets','programme'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:(me?'dodo':'qui');
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='meBox'){location.hash='qui';return}
+ if(t.dataset.go){location.hash=t.dataset.go;return}
+ if(t.dataset.me){me=t.dataset.me;pick=null;try{localStorage.setItem('pl-me',me)}catch(e){}renderAll(true);$('#hello').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(t.dataset.day!=null){const i=+t.dataset.day;
+  if(pick==null){if(i===6){toast('Le 3 c\'est le départ : choisis d\'abord ton arrivée');return}pick=i;renderMe();return}
+  if(i<=pick){pick=i===6?pick:i;renderMe();return}
+  const a=pick;pick=null;const patch={arr:a,dep:i};
+  const x=mine();if(x.bed){const old=P[me];P[me]={...x,...patch};const f=fullNights(x.bed,me);P[me]=old;if(f.length)toast('Attention : ton lit est déjà pris certaines nuits')}
+  save(patch);renderMe();return}
+ if(t.dataset.bed!=null){const b=t.dataset.bed;save({bed:b});toast(b?'C\'est noté : '+BED[b].n:'Place libérée');return}
+ if(t.dataset.q){const q=Q.find(q=>q.k===t.dataset.q),f={...(mine().food||{})};
+  if(q.multi){const s=new Set(f[q.k]||[]);s.has(t.dataset.v)?s.delete(t.dataset.v):s.add(t.dataset.v);f[q.k]=[...s]}else f[q.k]=f[q.k]===t.dataset.v?'':t.dataset.v;
+  save({food:f});return}
+ if(t.dataset.legtab){legTab=t.dataset.legtab;renderCars();return}
+ if(t.dataset.mode){const tr={...(mine().trip||{})},k=K[t.dataset.leg];
+  if(t.dataset.leg==='back'&&!tr.backMode){const g=leg(tr,'back');tr.backSeats=g.seats??'';tr.backWith=g.with??''}
+  tr[k.mode]=t.dataset.mode;save({trip:tr});return}
+ if(t.dataset.ride!=null){const tr={...(mine().trip||{})},k=K[t.dataset.leg];
+  if(t.dataset.leg==='back'&&!tr.backMode){const g=leg(tr,'back');tr.backSeats=g.seats??''}
+  tr[k.mode]='passager';tr[k.with]=t.dataset.ride;save({trip:tr});return}
+ if(t.dataset.act){if(!me){location.hash='qui';toast('Choisis d\'abord ton perso');return}const i=t.dataset.aday,a={...(mine().act||{})},l=new Set(a[i]||[]);l.has(t.dataset.act)?l.delete(t.dataset.act):l.add(t.dataset.act);a[i]=[...l];save({act:a});return}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.t){const f={...(mine().food||{})};f[t.dataset.t]=t.value.trim().slice(0,200);save({food:f})}
+ if(t.dataset.tr){const tr={...(mine().trip||{})};let v=t.value;if(/eats$/.test(t.dataset.tr))v=Math.max(0,Math.min(8,parseInt(v)||0));else if(t.dataset.tr.endsWith('Day'))v=v===''?'':+v;else v=v.trim().slice(0,300);tr[t.dataset.tr]=v;save({trip:tr})}
+});
+
+/* countdown */
+const now=new Date(),start=new Date(2026,11,28),days=Math.ceil((start-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$('#cd').textContent=days>1?`J-${days}`:days===1?'c\'est demain':days===0?'c\'est aujourd\'hui':'on y est';
+
+route();renderAll(true);
+
+/* ---------- db (Firebase) ---------- */
+(()=>{
+ const cfg=window.FIREBASE_CONFIG;
+ if(!window.firebase||!cfg||!cfg.projectId||/COLLE/.test(cfg.projectId)){status('Base de données pas encore configurée : remplis config.js (voir README).');return}
+ try{firebase.initializeApp(cfg);db=firebase.firestore()}catch(e){status('Erreur de configuration Firebase : vérifie config.js.');return}
+ const tm=setTimeout(()=>status('Les données mettent du temps à arriver…'),10000);
+ db.collection('people').onSnapshot({includeMetadataChanges:true},s=>{
+  const n={};s.docs.forEach(d=>{if(BY[d.id])n[d.id]=d.data()});P=n;
+  if(!s.metadata.fromCache){ready=true;clearTimeout(tm);status('')}
+  renderAll(false);
+ },e=>{clearTimeout(tm);status('Impossible de lire les données ('+(e.code||'erreur')+'). Vérifie les règles Firestore.')});
+})();
+}
+</script>
+</body>
+</html>

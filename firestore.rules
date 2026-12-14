@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Une fiche par personne de la bande, rien d'autre.
+    match /people/{id} {
+      allow read: if true;
+      allow create, update: if id in ['julie','alexandre','julien','leny','oce','alice','gary','lucie','jules','remi','martin','flo','mathieu']
+                            && request.resource.data.size() < 20;
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
