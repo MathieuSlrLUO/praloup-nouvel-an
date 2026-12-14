@@ -161,6 +161,8 @@ textarea{min-height:70px;resize:vertical}
 .lst div{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:4px 10px 4px 4px}
 .lst svg{width:26px;height:34px;flex:none}
 .nobody{font-size:14px;color:var(--mut)}
+.addp{display:flex;gap:8px}.addp input{flex:1}
+.rm{border:0;background:none;color:var(--red);text-decoration:underline;padding:4px;font-size:14px;min-height:32px}
 </style>
 <section id="bouffe">
   <h2>Bouffe &amp; boissons</h2>
@@ -394,11 +396,15 @@ const Q=[
  {k:'plats',t:'Les repas du soir qui te tentent',sub:'Que des plats faciles pour 13, presque tous sans four (pas sûr qu\'il y en ait un au Baisodrome).',multi:1,o:[['raclette','Raclette'],['fondue','Fondue savoyarde'],['chili','Chili con carne'],['pates','Pâtes géantes carbo ou bolo'],['curry','Curry de poulet et riz'],['risotto','Risotto aux champignons'],['planche','Soupe + planche fromage-charcut\''],['tartiflette','Tartiflette (four)']]},
  {k:'regime',t:'Allergies, régime, trucs que tu ne manges pas',free:'Ex. végé, pas de champignons…'}
 ];
+const pkey=n=>'x-'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+function customPlats(){const m=new Map();PEOPLE.forEach(p=>{const e=(((P[p.id]||{}).food)||{}).extra;(Array.isArray(e)?e:[]).forEach(n=>{n=String(n).slice(0,60);const k=pkey(n);if(k!=='x-'&&!m.has(k))m.set(k,[k,n,p.id])})});return [...m.values()]}
+const optsOf=q=>q.k==='plats'?[...q.o,...customPlats().map(([k,n,by])=>[k,n+' · idée de '+BY[by].n])]:q.o;
 function renderPollForm(){
  const f=(mine().food)||{};
  $('#poll').innerHTML=Q.map(q=>{
   let c='';
-  if(q.o)c+=`<div class="chips">${q.o.map(([v,l])=>{const on=q.multi?(f[q.k]||[]).includes(v):f[q.k]===v;return `<button type="button" class="chip" data-q="${q.k}" data-v="${v}" aria-pressed="${on}">${l}</button>`}).join('')}</div>`;
+  if(q.o)c+=`<div class="chips">${optsOf(q).map(([v,l])=>{const on=q.multi?(f[q.k]||[]).includes(v):f[q.k]===v;return `<button type="button" class="chip" data-q="${q.k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`}).join('')}</div>`;
+  if(q.k==='plats'){const mine=Array.isArray(f.extra)?f.extra:[];c+=`<div class="addp"><input type="text" id="newPlat" maxlength="60" placeholder="Propose une recette (ex. gratin dauphinois)"><button class="btn" type="button" data-addplat="1">Ajouter</button></div>${mine.length?`<div class="small mut">Tes idées : ${mine.map(n=>`${esc(n)} <button type="button" class="rm" data-rmplat="${esc(n)}" aria-label="Retirer ${esc(n)}">retirer</button>`).join(' · ')}</div>`:''}`}
   if(q.txt)c+=`<input type="text" data-t="${q.k}Txt" placeholder="${q.txt}" value="${esc(f[q.k+'Txt'])}" ${f[q.k]==='oui'?'':'hidden'}>`;
   if(q.free)c+=`<input type="text" data-t="${q.k}" placeholder="${q.free}" value="${esc(f[q.k])}">`;
   return `<div class="q"><h3>${q.t}</h3>${q.sub?`<p class="small mut">${q.sub}</p>`:''}${me?c:'<p class="mut small">Choisis ton perso pour répondre.</p>'}<div class="res" id="r-${q.k}"></div></div>`}).join('');
@@ -409,8 +415,8 @@ function renderPollRes(){
  Q.forEach(q=>{
   const el=$('#r-'+q.k);if(!el)return;let s='';
   if(q.o&&!q.txt){const tot=all.filter(([,f])=>q.multi?(f[q.k]||[]).length:f[q.k]).length;
-   s=q.o.map(([v,l])=>{const ids=all.filter(([,f])=>q.multi?(f[q.k]||[]).includes(v):f[q.k]===v).map(a=>a[0]);const pc=tot?ids.length/(q.multi?all.length:tot)*100:0;
-    return `<div class="rr"><span>${l}</span><div><div class="rb"><i style="width:${pc}%"></i><span>${ids.length}</span></div>${ids.length?`<div class="mini" style="margin-top:4px">${ids.map(av).join('')}</div>`:''}</div></div>`}).join('');
+   s=optsOf(q).map(([v,l])=>{const ids=all.filter(([,f])=>q.multi?(f[q.k]||[]).includes(v):f[q.k]===v).map(a=>a[0]);const pc=tot?ids.length/(q.multi?all.length:tot)*100:0;
+    return `<div class="rr"><span>${esc(l)}</span><div><div class="rb"><i style="width:${pc}%"></i><span>${ids.length}</span></div>${ids.length?`<div class="mini" style="margin-top:4px">${ids.map(av).join('')}</div>`:''}</div></div>`}).join('');
    if(!tot)s='<span class="nobody">Pas encore de réponse</span>';
   }else if(q.txt){const y=all.filter(([,f])=>f[q.k]==='oui'),n=all.filter(([,f])=>f[q.k]==='non');
    s=y.length?`<div class="lst">${y.map(([id,f])=>`<div>${av(id)}<span><b>${BY[id].n}</b> ${f[q.k+'Txt']?'· '+esc(f[q.k+'Txt']):'<span class="mut">· pas encore dit quoi</span>'}</span></div>`).join('')}</div>`:'<span class="nobody">Personne pour l\'instant</span>';
@@ -487,7 +493,7 @@ function fillFocused(){ /* keeps focused fields intact */ }
 function renderAll(full){
  renderGrid();renderMe();renderPlan();renderBeds();renderNye();renderCars();renderAct();
  const a=document.activeElement;const typing=a&&(a.matches('input,textarea,select'));
- if(full||!typing){renderPollForm();renderTripForm()}else{renderPollRes()}
+ if(full||!typing||refocus){renderPollForm();renderTripForm();if(refocus){refocus=false;const i=$('#newPlat');if(i)i.focus()}}else{renderPollRes()}
 }
 
 /* ---------- routing ---------- */
@@ -514,6 +520,8 @@ document.addEventListener('click',e=>{
   if(q.multi){const s=new Set(f[q.k]||[]);s.has(t.dataset.v)?s.delete(t.dataset.v):s.add(t.dataset.v);f[q.k]=[...s]}else f[q.k]=f[q.k]===t.dataset.v?'':t.dataset.v;
   save({food:f});return}
  if(t.dataset.legtab){legTab=t.dataset.legtab;renderCars();return}
+ if(t.dataset.addplat){addPlat();return}
+ if(t.dataset.rmplat!=null){const f={...(mine().food||{})},n=t.dataset.rmplat;f.extra=(f.extra||[]).filter(x=>x!==n);f.plats=(f.plats||[]).filter(x=>x!==pkey(n));save({food:f});return}
  if(t.dataset.mode){const tr={...(mine().trip||{})},k=K[t.dataset.leg];
   if(t.dataset.leg==='back'&&!tr.backMode){const g=leg(tr,'back');tr.backSeats=g.seats??'';tr.backWith=g.with??''}
   tr[k.mode]=t.dataset.mode;save({trip:tr});return}
@@ -522,6 +530,12 @@ document.addEventListener('click',e=>{
   tr[k.mode]='passager';tr[k.with]=t.dataset.ride;save({trip:tr});return}
  if(t.dataset.act){if(!me){location.hash='qui';toast('Choisis d\'abord ton perso');return}const i=t.dataset.aday,a={...(mine().act||{})},l=new Set(a[i]||[]);l.has(t.dataset.act)?l.delete(t.dataset.act):l.add(t.dataset.act);a[i]=[...l];save({act:a});return}
 });
+let refocus=false;
+function addPlat(){const i=$('#newPlat');if(!i)return;const n=i.value.trim().replace(/\s+/g,' ').slice(0,60);if(!n)return;const k=pkey(n);if(k==='x-')return;
+ const f={...(mine().food||{})};const exists=optsOf(Q.find(q=>q.k==='plats')).some(([v,l])=>v===k||l.toLowerCase()===n.toLowerCase());
+ const pl=new Set(f.plats||[]);if(!exists)f.extra=[...(f.extra||[]),n];pl.add(exists?(optsOf(Q.find(q=>q.k==='plats')).find(([v,l])=>v===k||l.toLowerCase()===n.toLowerCase())[0]):k);f.plats=[...pl];
+ i.value='';refocus=true;save({food:f});toast(exists?'Déjà proposé : ton vote est ajouté':'Recette ajoutée aux choix')}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newPlat'){e.preventDefault();addPlat()}});
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.t){const f={...(mine().food||{})};f[t.dataset.t]=t.value.trim().slice(0,200);save({food:f})}
