@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pra Loup · Nouvel An</title>
-<meta name="description" content="Site d'organisation d'un séjour au ski pour le Nouvel An entre amis. Chacun choisit son personnage illustré, indique ses dates de présence, choisit où dormir dans deux appartements, répond au sondage courses et boissons, s'inscrit aux activités du jour et organise le covoiturage aller et retour. Style affiche de station de ski, rouge et blanc.">
+<meta name="description" content="Site d'organisation d'un séjour au ski pour le Nouvel An entre amis. Chacun choisit son personnage illustré, indique ses dates de présence, choisit où dormir dans deux appartements, répond au sondage courses et boissons, s'inscrit aux activités du jour et organise le covoiturage aller et retour. Un onglet renvoie vers le Tricount du groupe pour les dépenses. Style affiche de station de ski, rouge et blanc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ textarea{min-height:70px;resize:vertical}
 </header>
 <div id="status"></div>
 <nav><div class="wrap">
-  <a href="#qui">Qui es-tu ?</a><a href="#dodo">Dates &amp; dodo</a><a href="#bouffe">Bouffe &amp; boissons</a><a href="#activites">Activités</a><a href="#trajets">Trajets</a><a href="#programme">Le 31</a>
+  <a href="#qui">Qui es-tu ?</a><a href="#dodo">Dates &amp; dodo</a><a href="#bouffe">Bouffe &amp; boissons</a><a href="#activites">Activités</a><a href="#trajets">Trajets</a><a href="#programme">Le 31</a><a href="#depenses">Dépenses</a>
 </div></nav>
 
 <main class="wrap">
@@ -224,6 +224,39 @@ textarea{min-height:70px;resize:vertical}
     <div class="st"><time>Après</time><span class="dot" style="background:var(--gold)"></span><div><h3>Boîte</h3><p class="mut">Jusqu'à 2027 et au-delà.</p></div></div>
   </div>
   <div class="card" style="margin-top:10px"><h3>Présents le 31 au soir</h3><div id="nye" class="mini" style="margin-top:10px"></div><p id="nyeN" class="mut small" style="margin:8px 0 0"></p></div>
+</section>
+
+<style>
+.tc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:22px;align-items:start}
+.tcbtn{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:22px;border-radius:22px;padding:26px 20px;min-height:44px}
+.tcbtn:hover{filter:brightness(1.08)}
+.todo{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.todo li{background:var(--bg);border-radius:14px;padding:10px 14px}
+.todo b{display:block}
+</style>
+<section id="depenses">
+  <h2>Dépenses</h2>
+  <p class="lead">Toutes les dépenses communes vont dans le Tricount du séjour : chacun ajoute ce qu'il paie, Tricount calcule qui doit quoi à qui.</p>
+  <div class="tc">
+    <div class="card">
+      <a class="tcbtn" href="https://tricount.com/tqEcxFkkAokdxKCYKZ" target="_blank" rel="noopener"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16" stroke="#fff" stroke-width="2"/><circle cx="16" cy="14.5" r="1.6" fill="#fff"/></svg>Ouvrir le Tricount</a>
+      <p class="small mut" style="margin:10px 0 0;text-align:center">S'ouvre dans l'appli Tricount si elle est installée, sinon dans le navigateur.<br>tricount.com/tqEcxFkkAokdxKCYKZ</p>
+      <h3 style="margin-top:22px">À mettre dans le Tricount</h3>
+      <ul class="todo">
+        <li><b>Le drive / les courses communes</b><span class="small mut">Celui qui paie ajoute le ticket, réparti entre tous les présents.</span></li>
+        <li><b>Les apparts</b><span class="small mut">Location du Baisodrome et frais éventuels.</span></li>
+        <li><b>Le resto du 31 et la boîte</b><span class="small mut">Si quelqu'un avance pour le groupe.</span></li>
+        <li><b>Essence et péages</b><span class="small mut">Partagés entre les passagers de chaque voiture.</span></li>
+        <li><b>Bowling, patinoire, luge…</b><span class="small mut">Seulement entre ceux qui y sont allés.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Les 33,33 € du premier appart</h3>
+      <p class="small mut" style="margin:6px 0 12px">On rembourse les frais initiaux du premier appart (33,33 € par personne) ? Si c'est oui, il faudra les ajouter dans le Tricount.</p>
+      <div id="depRemb" class="res" style="border:0;padding:0"></div>
+      <button class="btn alt" type="button" data-go="bouffe" style="margin-top:14px">Voter dans le sondage</button>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -423,6 +456,7 @@ function renderPollRes(){
   }else{const y=all.filter(([,f])=>f[q.k]);s=y.length?`<div class="lst">${y.map(([id,f])=>`<div>${av(id)}<span><b>${BY[id].n}</b> · ${esc(f[q.k])}</span></div>`).join('')}</div>`:'<span class="nobody">Rien de signalé</span>'}
   el.innerHTML=s;
  });
+ const d=$('#depRemb'),src=$('#r-rembourse');if(d&&src)d.innerHTML=src.innerHTML;
 }
 
 /* ---------- render: trajets ---------- */
@@ -496,7 +530,7 @@ function renderAll(full){
 }
 
 /* ---------- routing ---------- */
-const TABS=['qui','dodo','bouffe','activites','trajets','programme'];
+const TABS=['qui','dodo','bouffe','activites','trajets','programme','depenses'];
 function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:(me?'dodo':'qui');
  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));}
