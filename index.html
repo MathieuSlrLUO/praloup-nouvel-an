@@ -234,9 +234,7 @@ textarea{min-height:70px;resize:vertical}
 const D=[['lun','28'],['mar','29'],['mer','30'],['jeu','31'],['ven','1er'],['sam','2'],['dim','3']];
 const DN=['lundi 28','mardi 29','mercredi 30','jeudi 31','vendredi 1er','samedi 2','dimanche 3'];
 const PEOPLE=[
- {id:'julie',n:'Julie',d:'Handballeuse pro',hair:'curly',hc:'#e5bf55',out:'#ff6fa5',pants:'#2d3a6b',item:'ball'},
  {id:'alexandre',n:'Alexandre',d:'Le surfeur',hair:'surfer',hc:'#f0cf6a',out:'#151a1f',pants:'#151a1f',suit:1,item:'surf'},
- {id:'julien',n:'Julien',d:'L\'As de la blague',hair:'long',hc:'#4b2c1c',beard:'mous',out:'#ffcf1a',band:'#e5322d',pants:'#33415e',item:'beer'},
  {id:'leny',n:'Leny',d:'Kendji de Mtp',hair:'buzz',hc:'#3e2618',out:'#242424',pants:'#3b4a6b',sun:1,item:'guitar'},
  {id:'oce',n:'Océ',d:'La miraculée',hair:'bangs',hc:'#ecc767',out:'#ff5fa2',stripes:1,pants:'#7a4cd9',small:1},
  {id:'alice',n:'Alice',d:'La Dictatrice',hair:'long',hc:'#f2d27a',out:'#ffd84d',pants:'#4167d8',up:1},
@@ -389,6 +387,7 @@ function renderBeds(){
 
 /* ---------- render: bouffe ---------- */
 const Q=[
+ {k:'rembourse',t:'On rembourse les frais initiaux du premier appart ?',sub:'C\'était 33,33 € par personne.',o:[['oui','Oui, on rembourse'],['non','Non'],['discuter','À discuter']]},
  {k:'courses',t:'Les courses, on fait comment ?',o:[['drive','Un gros drive pour tout le monde'],['chacun','Chacun ramène ses trucs'],['mix','Drive pour la base + chacun ses extras']]},
  {k:'boit',t:'Tu bois de l\'alcool ?',o:[['oui','Oui, carrément'],['peu','Un peu'],['non','Non']]},
  {k:'alcool',t:'Tu ramènes de l\'alcool ?',o:[['oui','Oui'],['non','Non']],txt:'Quoi ? (bières, vin, champagne, génépi…)'},
