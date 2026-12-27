@@ -203,10 +203,10 @@ textarea{min-height:70px;resize:vertical}
   <div id="diet"></div>
   <div class="rtop" id="rtop"></div>
   <div id="menu"></div>
-  <h3 class="mday">Les courses</h3>
-  <p class="small mut" style="margin:0;max-width:70ch">Prix relevés le 27 décembre au drive de Barcelonnette, hors promos (le pain est estimé). Le vrai ticket va dans le Tricount. Alcool non compté.</p>
+  <h3 class="mday">La commande : 136 articles, 300 €</h3>
+  <p class="small mut" style="margin:0;max-width:70ch">Commande passée par Mathieu, à retirer au drive de Barcelonnette mardi 29 entre 17 h 30 et 18 h. Pense à mettre ta part dans le Tricount.</p>
   <div class="runs" id="runs"></div>
-  <h3 class="mday">Estimation par personne</h3>
+  <h3 class="mday">Part de chacun</h3>
   <div class="card"><div class="sl" id="shares" style="margin:0"></div></div>
 </section>
 
@@ -533,29 +533,32 @@ const ING={
  crozets:['Crozets',400,'g','boîte 400 g',2.99,'Épicerie'],reblo:['Fromage à tartiflette',500,'g','boîte 500 g',3.99,'Frais'],
  patepizza:['Pâte à pizza',1,'','rouleau (2 pers.)',1.45,'Frais'],passata:['Sauce tomate basilic',420,'g','pot 420 g',1.29,'Épicerie'],mozza:['Mozzarella râpée',150,'g','sachet 150 g',1.49,'Frais'],
  jambon:['Jambon supérieur',8,'tr.','8 tranches',3.95,'Frais'],wraps:['Wraps de blé',6,'','paquet de 6',1.95,'Épicerie'],emince:['Émincés de poulet cuits',150,'g','2 x 75 g',2.15,'Frais'],ff:['Boursin ail et fines herbes',250,'g','boîte 250 g',3.45,'Frais'],
- salade:['Salade iceberg',350,'g','la pièce',1.29,'Frais'],tomate:['Tomates en grappe',1000,'g','1 kg',4.49,'Frais'],thon:['Thon au naturel',140,'g','boîte 140 g',2.05,'Épicerie'],mais:['Maïs',285,'g','boîte 285 g',.79,'Épicerie'],mayo:['Mayonnaise',400,'g','flacon',1.85,'Épicerie'],
+ salade:['Salade iceberg',350,'g','la pièce',1.29,'Frais'],tomate:['Tomates cerises',250,'g','barquette 250 g',.99,'Frais'],thon:['Thon au naturel',140,'g','boîte 140 g',2.05,'Épicerie'],mais:['Maïs',285,'g','boîte 285 g',.79,'Épicerie'],mayo:['Mayonnaise',400,'g','flacon',1.85,'Épicerie'],
  emm:['Emmental en tranches',8,'tr.','paquet 160 g',1.79,'Frais'],pain:['Baguettes',1,'','à la boulangerie',1.4,'Pain frais'],fruit:['Mandarines, pommes, bananes',1000,'g','1 kg',2.4,'Frais'],barre:['Barres de céréales',8,'','boîte de 8',1.19,'Épicerie'],chips:['Chips',350,'g','sachet 350 g',1.89,'Épicerie'],
  brioche:['Brioche tranchée',500,'g','paquet 500 g',1.69,'Épicerie'],lait:['Lait demi-écrémé',1000,'ml','1 L',1.1,'Épicerie'],cafe:['Café moulu',250,'g','paquet 250 g',2.55,'Épicerie'],jus:['Jus d\'orange',1000,'ml','brique 1 L',1.75,'Épicerie'],conf:['Confiture de fraise',370,'g','pot 370 g',1.19,'Épicerie'],beurre:['Beurre doux',250,'g','plaquette 250 g',1.99,'Frais'],cer:['Céréales au chocolat',500,'g','boîte 500 g',2.45,'Épicerie'],choco:['Chocolat en poudre',400,'g','boîte 400 g',2.29,'Épicerie'],
  bacon:['Bacon',150,'g','paquet 150 g',1.55,'Frais'],yaourt:['Yaourts nature',16,'','lot de 16',2.29,'Frais'],
- sauc:['Saucisse sèche',250,'g','pièce 250 g',2.95,'Frais'],olive:['Olives vertes',160,'g','bocal 160 g',.95,'Épicerie'],crack:['Crackers',200,'g','boîte 200 g',1.55,'Épicerie'],houm:['Houmous',180,'g','pot 180 g',2.45,'Frais'],soda:['Cola',1500,'ml','bouteille 1,5 L',1.19,'Épicerie']
+ sauc:['Saucisse sèche',250,'g','pièce 250 g',2.95,'Frais'],olive:['Olives vertes',160,'g','bocal 160 g',.95,'Épicerie'],crack:['Crackers',200,'g','boîte 200 g',1.55,'Épicerie'],houm:['Houmous',180,'g','pot 180 g',2.45,'Frais'],soda:['Cola',1500,'ml','bouteille 1,5 L',1.19,'Épicerie'],
+ pak:['Pak choï',300,'g','sachet 300 g',2,'Frais'],courg:['Courgettes',1000,'g','1 kg',3.49,'Frais'],conc:['Concombre',1,'','la pièce',1.2,'Frais'],mie:['Pain de mie complet',14,'tr.','paquet 500 g',1.89,'Épicerie']
 };
+/* commande réelle du 27/12 */
+const PAID=300,ORDER={"Viande et charcuterie": ["2 x Filets de poulet 500 g", "3 x Émincés de poulet cuits 150 g", "3 x Jambon supérieur 8 tranches", "6 x Lardons fumés 200 g", "3 x Bacon 150 g"], "Œufs, fromages, crèmerie": ["7 x Œufs plein air, boîte de 12", "1 x Fromage à tartiflette 500 g", "4 x Mozzarella râpée 150 g", "3 x Grana padano râpé 100 g", "1 x Emmental en tranches 160 g", "2 x Gouda en tranches 200 g", "2 x St Môret 400 g", "1 x Boursin 250 g", "2 x Beurre demi-sel 250 g", "1 x Beurre doux 250 g", "1 x Crème, 2 bouteilles de 25 cl", "1 x Crème, 3 briques de 20 cl", "1 x Yaourts nature, lot de 16", "1 x Lait, pack de 6 L", "2 x Lait 1 L"], "Fruits et légumes": ["2 x Pak choï 300 g", "1 x Courgettes 1 kg", "2 x Concombre", "6 x Avocat", "4 x Tomates cerises 250 g", "3 x Salade iceberg", "2 x Champignons 200 g", "2 x Oignons 1,2 kg", "2 x Bananes 1 kg", "2 x Mandarines 1,5 kg"], "Épicerie salée": ["2 x Spaghetti 1 kg", "2 x Crozets 400 g", "1 x Riz basmati 1 kg", "4 x Pâte à pizza", "2 x Sauce tomate basilic 420 g", "2 x Lait de coco 40 cl", "1 x Curry", "3 x Thon 140 g", "1 x Maïs 285 g", "2 x Wraps, paquet de 6", "2 x Pain de mie complet 500 g", "1 x Mayonnaise", "1 x Huile d'olive 1 L", "1 x Huile de tournesol 1 L"], "Petit-déj et sucré": ["5 x Brioche tranchée 500 g", "2 x Céréales chocolat noir 500 g", "2 x Pâte à tartiner noisettes", "1 x Beurre de cacahuètes", "1 x Confiture de figue", "1 x Café moulu 250 g", "1 x Chocolat en poudre 400 g", "2 x Barres chocolat noir, boîte de 6", "1 x Barres chocolat au lait, boîte de 8", "3 x Granola", "2 x Crêpes Whaou chocolat"], "Apéro et jus": ["3 x Chips 350 g", "2 x Olives vertes 160 g", "1 x Crackers emmental", "2 x Houmous 180 g", "3 x Jus d'orange 1 L", "2 x Jus multivitaminé 1,5 L"], "Maison": ["1 x Papier toilette, 12 rouleaux", "1 x Essuie-tout, 4 rouleaux", "1 x Sacs poubelle 50 L, 15 sacs", "1 x Liquide vaisselle"]},EXTRA=["Sel et poivre", "Tablettes lave-vaisselle et éponges", "Un 2e paquet de café, des filtres et du sucre", "Papier alu pour les wraps et sandwichs du ski", "Vinaigrette (ou vinaigre et moutarde)", "Saucisson pour l'apéro du 31", "Sodas et eau pétillante pour l'apéro"];
 /* fonds commun : [course, nom, prix] */
 const COMMON=[['B','Huile, sel, poivre',4.63],['B','Papier toilette',2.95],['B','Essuie-tout',2.65],['B','Sacs poubelle',2.99],['B','Liquide vaisselle et éponges',1.96],['B','Tablettes lave-vaisselle',3.99]];
 const PDEJ={oeufs:1.5,brioche:50,pain:.3,beurre:15,conf:20,cer:15,lait:200,cafe:12,choco:8,jus:200,fruit:80};
 const M=(k,d,h,n,run,ing,rec,o={})=>({k,d,h,n,run,ing,rec,...o});
 const MEALS=[
- M('1s',1,'Soir','Curry de poulet au lait de coco','B',{poulet:150,basmati:80,coco:110,curry:4,oignon:70,yaourt:1},'Dorer oignons et poulet, ajouter curry et lait de coco, laisser mijoter 15 min. Riz à côté.'),
+ M('1s',1,'Soir','Poulet coco-curry, pak choï et courgettes','B',{poulet:150,basmati:80,coco:110,curry:4,pak:85,courg:140,oignon:70,yaourt:1},'Dorer oignons et poulet, ajouter courgettes, curry et lait de coco, laisser mijoter 15 min. Mettre le pak choï les 4 dernières minutes. Riz à côté.'),
  M('2b',2,'Matin','Petit-déj aux œufs','B',PDEJ,'Œufs brouillés ou au plat : 2 par personne pour ceux qui en prennent, brioche et céréales pour les autres.'),
- M('2m',2,'Midi','Wraps poulet-crudités','B',{wraps:2,emince:75,ff:30,salade:25,tomate:80,chips:35,fruit:130,barre:1},'Tartiner, garnir, rouler serré dans du papier alu.',{ski:1}),
+ M('2m',2,'Midi','Wraps poulet-crudités','B',{wraps:2,emince:75,ff:30,salade:25,tomate:40,chips:35,fruit:130,barre:1},'Tartiner, garnir, rouler serré dans du papier alu.',{ski:1}),
  M('2s',2,'Soir','Pâtes géantes carbo','B',{pates:125,lardons:75,oeufs:1,creme:50,parm:25,oignon:30,salade:35,yaourt:1},'Le plat le plus voté, pour la plus grosse tablée. Prévoir deux grandes casseroles.'),
  M('3b',3,'Matin','Petit-déj aux œufs','B',PDEJ,'Œufs brouillés ou au plat : 2 par personne pour ceux qui en prennent, brioche et céréales pour les autres.'),
- M('3m',3,'Midi','Sandwichs jambon-crudités','B',{pain:.6,jambon:1.5,emm:1,mayo:12,tomate:70,salade:20,chips:35,fruit:130,barre:1},'Grosse journée ski : les monter tous à la chaîne le matin.',{ski:1}),
- M('3a',3,'Apéro','Apéro du réveillon','B',{chips:30,sauc:30,olive:20,crack:25,houm:30,soda:300},'Océ pense ramener des pâtés, Leny et elle du vin ou du champagne, Mathieu du rhum.'),
+ M('3m',3,'Midi','Sandwichs jambon-crudités','B',{pain:.6,jambon:1.5,emm:1,mayo:12,tomate:40,salade:20,chips:35,fruit:130,barre:1},'En baguette, à acheter le matin en station. Grosse journée ski : les monter tous à la chaîne le matin.',{ski:1}),
+ M('3a',3,'Apéro','Apéro du réveillon','B',{chips:30,olive:25,crack:10,houm:30,conc:.1,tomate:40},'Houmous avec bâtonnets de concombre et tomates cerises. Océ pense ramener des pâtés, Leny et elle du vin ou du champagne, Mathieu du rhum.'),
  M('3s',3,'21 h','Resto du réveillon','',{},'Raclette ou fondue, c\'est là qu\'on se les garde. Addition à part.',{resto:1}),
  M('4m',4,'Brunch','Brunch de lendemain de boîte','B',{oeufs:2,bacon:35,brioche:80,pain:.4,beurre:15,conf:20,emm:1,lait:150,cafe:14,jus:250,fruit:150},'Remplace petit-déj et déjeuner. Ceux qui partent le 1er mangent avant la route.'),
  M('4s',4,'Soir','Pizzas maison','B',{patepizza:.5,passata:80,mozza:85,jambon:1,champi:50,oignon:20,salade:35},'À cuire au Baisodrome, qui a un four. Compter deux fournées.'),
  M('5b',5,'Matin','Petit-déj aux œufs','B',PDEJ,'Œufs brouillés ou au plat : 2 par personne pour ceux qui en prennent, brioche et céréales pour les autres.'),
- M('5m',5,'Midi','Wraps thon-maïs','B',{wraps:2,thon:75,mais:45,mayo:15,salade:25,tomate:60,chips:35,fruit:130,barre:1},'Tout en conserve : rien qui craint après quatre jours.',{ski:1}),
+ M('5m',5,'Midi','Sandwichs pain de mie thon-concombre','B',{mie:4,thon:75,mais:45,mayo:15,ff:30,conc:.3,salade:20,chips:35,fruit:130,barre:1},'Mélanger thon, maïs et mayo, tartiner de St Môret, ajouter le concombre. Deux sandwichs par personne.',{ski:1}),
  M('5s',5,'Soir','Croziflette à la poêle','B',{crozets:90,reblo:100,lardons:70,oignon:80,creme:60,salade:40},'Cuire les crozets, revenir lardons et oignons, mélanger avec la crème, poser le fromage à tartiflette et couvrir 10 min. Pas besoin de four.'),
  M('6b',6,'Matin','Petit-déj de départ','B',PDEJ,'Œufs aussi. Finir les restes et faire des sandwichs pour la route avec.')
 ];
@@ -577,21 +580,22 @@ function calcRepas(){
  Object.keys(ING).forEach(i=>{const a=need.A[i]||0,b=need.B[i]||0,pa=up(a/ING[i][1]),pb=Math.max(0,up((a+b)/ING[i][1])-pa);
   if(pa)packs.A[i]=pa;if(pb)packs.B[i]=pb;tot.A+=pa*ING[i][4];tot.B+=pb*ING[i][4]});
  if(theo)COMMON.forEach(([r,,p])=>tot[r]+=p);
- const f=theo?(tot.A+tot.B)/theo:1,price={},share={};
+ const bread=(packs.B.pain||0)*ING.pain[4];tot.A=0;tot.B=PAID+bread;
+ const f=theo?tot.B/theo:1,price={},share={};
  MEALS.forEach(m=>{price[m.k]=raw[m.k]*f;who[m.k].forEach(id=>share[id]=(share[id]||0)+price[m.k])});
  return{who,packs,tot,price,share};
 }
 function qty(v,u){if(u==='g')return v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' kg':Math.round(v)+' g';if(u==='ml')return v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' L':Math.round(v/10)+' cl';return Math.ceil(v-1e-6)+(u?' '+u:'')}
 const RUNS={B:['Mardi 29 : le drive unique','Du mardi soir au dimanche matin. À commander en ligne, à retirer avant 19 h 30.']};
-function shopText(r,c){const L=[RUNS[r][0]];Object.entries(c.packs[r]).forEach(([i,n])=>L.push(`- ${n} x ${ING[i][0]} (${ING[i][3]})`));COMMON.filter(x=>x[0]===r).forEach(x=>L.push('- '+x[1]));return L.join('\n')}
+function shopText(r,c){return 'COURSES PRA LOUP : 300 €, retrait mardi 29, 17 h 30 à 18 h\n'+Object.entries(ORDER).map(([k,v])=>'\n'+k.toUpperCase()+'\n'+v.map(x=>'- '+x).join('\n')).join('\n')+'\n\nÀ ACHETER EN PLUS\n'+EXTRA.map(x=>'- '+x).join('\n')+'\n- '+(c.packs.B.pain||0)+' baguettes, au jour le jour en station'}
 function renderRepas(){
  const c=calcRepas(),open=new Set([...document.querySelectorAll('#menu details[open]')].map(d=>d.dataset.k));
  const reg=PEOPLE.filter(p=>((P[p.id]||{}).food||{}).regime);
- $('#diet').innerHTML=reg.length?`<div class="warn"><b>Allergies et régimes à vérifier avant de commander :</b> ${reg.map(p=>`${p.n} : « ${esc(P[p.id].food.regime)} »`).join(' · ')}. Le menu n'en tient pas compte tout seul.</div>`:'';
+ $('#diet').innerHTML=reg.length?`<div class="warn"><b>Allergies et régimes :</b> ${reg.map(p=>`${p.n} : « ${esc(P[p.id].food.regime)} »`).join(' · ')}. La commande contient du beurre de cacahuètes et de la pâte à tartiner aux noisettes : à éviter en cas d'allergie.</div>`:'';
  const total=c.tot.A+c.tot.B,mine=me&&c.share[me];
- $('#rtop').innerHTML=`<div class="card"><span class="mut">Total estimé des courses</span><div class="big">${eur(total)}</div><p class="small mut">Hors resto du 31 et alcool</p></div>
+ $('#rtop').innerHTML=`<div class="card"><span class="mut">Total des courses</span><div class="big">${eur(total)}</div><p class="small mut">300 € de drive payés + ${eur(total-PAID)} de pain estimés. Hors resto, alcool et compléments.</p></div>
  <div class="card"><span class="mut">${me?'Ta part, '+BY[me].n:'Ta part'}</span><div class="big">${mine?eur(mine):'—'}</div><p class="small mut">${me?(mine?'Selon les repas où tu es là':'Mets tes dates pour la calculer'):'Choisis ton perso pour la voir'}</p></div>
- <div class="card"><b>Carrefour Drive, Barcelonnette</b><p class="small">Rue Pierre Groues. 9 h à 19 h 30, minimum 40 €. Fermé vendredi 1er et dimanche.</p><p class="small mut">Panier prêt pour mardi 29, 17 h 30 à 18 h.</p><p><a href="https://www.carrefour.fr/magasin/market-barcelonnette/drive" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Commander sur carrefour.fr</a></p></div>`;
+ <div class="card"><b>Carrefour Drive, Barcelonnette</b><p class="small">Rue Pierre Groues. 9 h à 19 h 30, minimum 40 €. Fermé vendredi 1er et dimanche.</p><p class="small mut">Commande passée : retrait mardi 29, 17 h 30 à 18 h.</p><p><a href="https://www.carrefour.fr/magasin/market-barcelonnette/drive" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Voir le drive</a></p></div>`;
  $('#menu').innerHTML=D.map((_,d)=>{const ms=MEALS.filter(m=>m.d===d);return `<h3 class="mday">${DN[d][0].toUpperCase()+DN[d].slice(1)}</h3>${SOLO[d]?`<p class="mut" style="margin:0 0 12px">${SOLO[d]}</p>`:''}<div class="meals">${ms.map(m=>{
   const w=c.who[m.k],on=me&&w.includes(me),cooks=PEOPLE.filter(p=>((P[p.id]||{}).cook||{})[m.k]===true),n=w.length;
   const sk=m.ski?w.filter(id=>(((P[id]||{}).act||{})[d]||[]).includes('ski')):[];
@@ -601,10 +605,8 @@ function renderRepas(){
   ${m.resto?`<p class="small mut">${m.rec}</p>`:`<details data-k="${m.k}"${open.has(m.k)?' open':''}><summary>Quantités${m.rec?' et préparation':''}</summary>${m.rec?`<p>${m.rec}</p>`:''}${n?`<ul>${Object.entries(m.ing).map(([i,q])=>`<li>${ING[i][0]} : ${qty(q*n,ING[i][2])}</li>`).join('')}</ul>`:''}</details>`}
   ${cooks.length?`<p class="small"><b>En cuisine :</b> ${cooks.map(p=>p.n).join(', ')}</p>`:''}
   <div class="chips"><button type="button" class="chip" data-meal="${m.k}" aria-pressed="${!!on}">Je mange là</button>${m.resto?'':`<button type="button" class="chip" data-cook="${m.k}" aria-pressed="${!!(me&&cooks.some(p=>p.id===me))}">Je cuisine</button>`}</div></div>`}).join('')}</div>`}).join('');
- $('#runs').innerHTML=['B'].map(r=>{const by={};Object.entries(c.packs[r]).forEach(([i,n])=>(by[ING[i][5]]=by[ING[i][5]]||[]).push([i,n]));
-  return `<div class="card"><h3>${RUNS[r][0]}</h3><p class="small mut" style="margin:6px 0">${RUNS[r][1]}</p><div class="big">${eur(c.tot[r])}</div>
-  <div class="sl">${['Frais','Épicerie','Pain frais'].filter(k=>by[k]).map(k=>`<h4>${k}${k==='Pain frais'?' (à acheter au jour le jour en station)':''}</h4>${by[k].map(([i,n])=>`<div><span>${n} x ${ING[i][0]} <span class="mut">${ING[i][3]}</span></span><b>${eur(n*ING[i][4])}</b></div>`).join('')}`).join('')}<h4>Maison</h4>${COMMON.filter(x=>x[0]===r).map(x=>`<div><span>${x[1]}</span><b>${eur(x[2])}</b></div>`).join('')}</div>
-  <button type="button" class="btn" data-copy="${r}">Copier la liste</button></div>`}).join('');
+ $('#runs').innerHTML=`<div class="card"><h3>Il manque encore</h3><p class="small mut" style="margin:6px 0">Pas dans la commande, à prendre en magasin mardi ou à ramener de chez vous.</p><ul class="todo">${EXTRA.map(x=>`<li>${x}</li>`).join('')}<li>${c.packs.B.pain||0} baguettes, à acheter au jour le jour en station</li></ul><button type="button" class="btn" data-copy="B" style="margin-top:14px">Copier toute la note</button></div>`+
+  Object.entries(ORDER).map(([k,v])=>`<div class="card"><h3>${k}</h3><div class="sl">${v.map(x=>{const [q,n]=x.split(' x ');return `<div><span>${n}</span><b>x ${q}</b></div>`}).join('')}</div></div>`).join('');
  $('#shares').innerHTML=PEOPLE.map(p=>`<div><span>${p.n} <span class="mut">${MEALS.filter(m=>!m.resto&&c.who[m.k].includes(p.id)).length} repas</span></span><b>${c.share[p.id]?eur(c.share[p.id]):'dates ?'}</b></div>`).join('');
 }
 
