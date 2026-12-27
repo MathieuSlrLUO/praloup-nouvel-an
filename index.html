@@ -204,7 +204,7 @@ textarea{min-height:70px;resize:vertical}
   <div class="rtop" id="rtop"></div>
   <div id="menu"></div>
   <h3 class="mday">Les courses</h3>
-  <p class="small mut" style="margin:0;max-width:70ch">Prix estimés à la main, pas relevés en rayon : compte facilement 15 % d'écart, et le vrai ticket va dans le Tricount. Alcool non compté.</p>
+  <p class="small mut" style="margin:0;max-width:70ch">Prix relevés le 27 décembre au drive de Barcelonnette, hors promos (le pain est estimé). Le vrai ticket va dans le Tricount. Alcool non compté.</p>
   <div class="runs" id="runs"></div>
   <h3 class="mday">Estimation par personne</h3>
   <div class="card"><div class="sl" id="shares" style="margin:0"></div></div>
@@ -527,38 +527,37 @@ function renderPollRes(){
 /* ---------- render: repas ---------- */
 /* id:[nom, taille d'un paquet, unité, conditionnement, prix estimé, rayon] */
 const ING={
- riz:['Riz à risotto',500,'g','paquet 500 g',2.6,'Épicerie'],champi:['Champignons',500,'g','barquette 500 g',3.5,'Frais'],bouillon:['Bouillon cube',12,'','boîte de 12',1.6,'Épicerie'],
- parm:['Parmesan râpé',200,'g','sachet 200 g',4.5,'Frais'],oignon:['Oignons',1000,'g','filet 1 kg',2.2,'Frais'],creme:['Crème liquide',500,'ml','brique 50 cl',2.4,'Frais'],
- lardons:['Lardons',200,'g','2 x 100 g',2.6,'Frais'],pates:['Pâtes',500,'g','paquet 500 g',1.3,'Épicerie'],oeufs:['Œufs',12,'','boîte de 12',3.6,'Frais'],
- poulet:['Filets de poulet',500,'g','barquette 500 g',7.5,'Frais'],basmati:['Riz basmati',1000,'g','paquet 1 kg',2.9,'Épicerie'],coco:['Lait de coco',400,'ml','boîte 40 cl',2.2,'Épicerie'],curry:['Curry en poudre',40,'g','pot',2,'Épicerie'],
- crozets:['Crozets',400,'g','paquet 400 g',3.2,'Épicerie'],reblo:['Reblochon',450,'g','pièce 450 g',7.5,'Frais'],
- patepizza:['Pâte à pizza',1,'','rouleau (2 pers.)',1.8,'Frais'],passata:['Sauce tomate',500,'g','bouteille 500 g',1.4,'Épicerie'],mozza:['Mozzarella râpée',200,'g','sachet 200 g',2.4,'Frais'],
- jambon:['Jambon blanc',4,'tr.','4 tranches',3.2,'Frais'],wraps:['Galettes à wrap',6,'','paquet de 6',2.4,'Épicerie'],emince:['Émincés de poulet cuits',150,'g','sachet 150 g',3.2,'Frais'],ff:['Fromage à tartiner',150,'g','pot 150 g',1.7,'Frais'],
- salade:['Salade en sachet',200,'g','sachet 200 g',1.9,'Frais'],tomate:['Tomates',1000,'g','1 kg',3.2,'Frais'],thon:['Thon en boîte',140,'g','boîte 140 g',1.9,'Épicerie'],mais:['Maïs',285,'g','boîte 285 g',1.3,'Épicerie'],mayo:['Mayonnaise',235,'g','flacon',2.2,'Épicerie'],
- emm:['Emmental en tranches',10,'tr.','10 tranches',2.6,'Frais'],pain:['Baguettes',1,'','à la boulangerie',1.4,'Pain frais'],fruit:['Clémentines, bananes, pommes',1000,'g','1 kg',2.7,'Frais'],barre:['Barres de céréales',6,'','boîte de 6',2.1,'Épicerie'],chips:['Chips',200,'g','paquet 200 g',2,'Épicerie'],
- brioche:['Brioche tranchée',500,'g','paquet 500 g',3,'Épicerie'],lait:['Lait',1000,'ml','brique 1 L',1.2,'Épicerie'],cafe:['Café moulu',250,'g','paquet 250 g',4,'Épicerie'],jus:['Jus d\'orange',1000,'ml','brique 1 L',2.3,'Épicerie'],conf:['Confiture',370,'g','pot',2.5,'Épicerie'],beurre:['Beurre',250,'g','plaquette 250 g',2.8,'Frais'],cer:['Céréales',500,'g','paquet 500 g',3.2,'Épicerie'],choco:['Chocolat en poudre',450,'g','boîte 450 g',3.4,'Épicerie'],
- bacon:['Bacon',100,'g','paquet 100 g',2.2,'Frais'],yaourt:['Yaourts',8,'','pack de 8',2.8,'Frais'],
- sauc:['Saucisson',200,'g','pièce 200 g',4,'Frais'],olive:['Olives',150,'g','sachet 150 g',2,'Épicerie'],crack:['Crackers',100,'g','paquet 100 g',1.6,'Épicerie'],houm:['Houmous',175,'g','pot 175 g',2.3,'Frais'],soda:['Sodas',1500,'ml','bouteille 1,5 L',2.2,'Épicerie']
+ champi:['Champignons blancs',200,'g','barquette 200 g',.99,'Frais'],parm:['Grana padano râpé',100,'g','sachet 100 g',1.49,'Frais'],oignon:['Oignons jaunes',1200,'g','filet 1,2 kg',1.99,'Frais'],creme:['Crème entière fluide',500,'ml','2 x 25 cl',2.85,'Frais'],
+ lardons:['Lardons fumés',200,'g','2 x 100 g',1.85,'Frais'],pates:['Spaghetti',500,'g','paquet 500 g',.89,'Épicerie'],oeufs:['Œufs plein air',12,'','boîte de 12',3.25,'Frais'],
+ poulet:['Filets de poulet',500,'g','barquette 500 g',7.19,'Frais'],basmati:['Riz basmati',1000,'g','paquet 1 kg',2.69,'Épicerie'],coco:['Lait de coco bio',400,'ml','boîte 40 cl',2.29,'Épicerie'],curry:['Curry en poudre',42,'g','flacon',.59,'Épicerie'],
+ crozets:['Crozets',400,'g','boîte 400 g',2.99,'Épicerie'],reblo:['Fromage à tartiflette',500,'g','boîte 500 g',3.99,'Frais'],
+ patepizza:['Pâte à pizza',1,'','rouleau (2 pers.)',1.45,'Frais'],passata:['Sauce tomate basilic',420,'g','pot 420 g',1.29,'Épicerie'],mozza:['Mozzarella râpée',150,'g','sachet 150 g',1.49,'Frais'],
+ jambon:['Jambon supérieur',8,'tr.','8 tranches',3.95,'Frais'],wraps:['Wraps de blé',6,'','paquet de 6',1.95,'Épicerie'],emince:['Émincés de poulet cuits',150,'g','2 x 75 g',2.15,'Frais'],ff:['Boursin ail et fines herbes',250,'g','boîte 250 g',3.45,'Frais'],
+ salade:['Salade iceberg',350,'g','la pièce',1.29,'Frais'],tomate:['Tomates en grappe',1000,'g','1 kg',4.49,'Frais'],thon:['Thon au naturel',140,'g','boîte 140 g',2.05,'Épicerie'],mais:['Maïs',285,'g','boîte 285 g',.79,'Épicerie'],mayo:['Mayonnaise',400,'g','flacon',1.85,'Épicerie'],
+ emm:['Emmental en tranches',8,'tr.','paquet 160 g',1.79,'Frais'],pain:['Baguettes',1,'','à la boulangerie',1.4,'Pain frais'],fruit:['Mandarines, pommes, bananes',1000,'g','1 kg',2.4,'Frais'],barre:['Barres de céréales',8,'','boîte de 8',1.19,'Épicerie'],chips:['Chips',350,'g','sachet 350 g',1.89,'Épicerie'],
+ brioche:['Brioche tranchée',500,'g','paquet 500 g',1.69,'Épicerie'],lait:['Lait demi-écrémé',1000,'ml','1 L',1.1,'Épicerie'],cafe:['Café moulu',250,'g','paquet 250 g',2.55,'Épicerie'],jus:['Jus d\'orange',1000,'ml','brique 1 L',1.75,'Épicerie'],conf:['Confiture de fraise',370,'g','pot 370 g',1.19,'Épicerie'],beurre:['Beurre doux',250,'g','plaquette 250 g',1.99,'Frais'],cer:['Céréales au chocolat',500,'g','boîte 500 g',2.45,'Épicerie'],choco:['Chocolat en poudre',400,'g','boîte 400 g',2.29,'Épicerie'],
+ bacon:['Bacon',150,'g','paquet 150 g',1.55,'Frais'],yaourt:['Yaourts nature',16,'','lot de 16',2.29,'Frais'],
+ sauc:['Saucisse sèche',250,'g','pièce 250 g',2.95,'Frais'],olive:['Olives vertes',160,'g','bocal 160 g',.95,'Épicerie'],crack:['Crackers',200,'g','boîte 200 g',1.55,'Épicerie'],houm:['Houmous',180,'g','pot 180 g',2.45,'Frais'],soda:['Cola',1500,'ml','bouteille 1,5 L',1.19,'Épicerie']
 };
 /* fonds commun : [course, nom, prix] */
-const COMMON=[['B','Huile, sel, poivre',6],['B','Papier toilette',3.5],['B','Essuie-tout',3],['B','Sacs poubelle',2.5],['B','Liquide vaisselle, éponges, tablettes lave-vaisselle',7.5]];
-const PDEJ={brioche:80,pain:.25,beurre:15,conf:25,cer:25,lait:200,cafe:12,choco:8,jus:200,fruit:80};
+const COMMON=[['B','Huile, sel, poivre',4.63],['B','Papier toilette',2.95],['B','Essuie-tout',2.65],['B','Sacs poubelle',2.99],['B','Liquide vaisselle et éponges',1.96],['B','Tablettes lave-vaisselle',3.99]];
+const PDEJ={oeufs:1.5,brioche:50,pain:.3,beurre:15,conf:20,cer:15,lait:200,cafe:12,choco:8,jus:200,fruit:80};
 const M=(k,d,h,n,run,ing,rec,o={})=>({k,d,h,n,run,ing,rec,...o});
 const MEALS=[
  M('1s',1,'Soir','Curry de poulet au lait de coco','B',{poulet:150,basmati:80,coco:110,curry:4,oignon:70,yaourt:1},'Dorer oignons et poulet, ajouter curry et lait de coco, laisser mijoter 15 min. Riz à côté.'),
- M('2b',2,'Matin','Petit-déj','B',PDEJ,''),
+ M('2b',2,'Matin','Petit-déj aux œufs','B',PDEJ,'Œufs brouillés ou au plat : 2 par personne pour ceux qui en prennent, brioche et céréales pour les autres.'),
  M('2m',2,'Midi','Wraps poulet-crudités','B',{wraps:2,emince:75,ff:30,salade:25,tomate:80,chips:35,fruit:130,barre:1},'Tartiner, garnir, rouler serré dans du papier alu.',{ski:1}),
  M('2s',2,'Soir','Pâtes géantes carbo','B',{pates:125,lardons:75,oeufs:1,creme:50,parm:25,oignon:30,salade:35,yaourt:1},'Le plat le plus voté, pour la plus grosse tablée. Prévoir deux grandes casseroles.'),
- M('3b',3,'Matin','Petit-déj','B',PDEJ,''),
+ M('3b',3,'Matin','Petit-déj aux œufs','B',PDEJ,'Œufs brouillés ou au plat : 2 par personne pour ceux qui en prennent, brioche et céréales pour les autres.'),
  M('3m',3,'Midi','Sandwichs jambon-crudités','B',{pain:.6,jambon:1.5,emm:1,mayo:12,tomate:70,salade:20,chips:35,fruit:130,barre:1},'Grosse journée ski : les monter tous à la chaîne le matin.',{ski:1}),
  M('3a',3,'Apéro','Apéro du réveillon','B',{chips:30,sauc:30,olive:20,crack:25,houm:30,soda:300},'Océ pense ramener des pâtés, Leny et elle du vin ou du champagne, Mathieu du rhum.'),
  M('3s',3,'21 h','Resto du réveillon','',{},'Raclette ou fondue, c\'est là qu\'on se les garde. Addition à part.',{resto:1}),
  M('4m',4,'Brunch','Brunch de lendemain de boîte','B',{oeufs:2,bacon:35,brioche:80,pain:.4,beurre:15,conf:20,emm:1,lait:150,cafe:14,jus:250,fruit:150},'Remplace petit-déj et déjeuner. Ceux qui partent le 1er mangent avant la route.'),
- M('4s',4,'Soir','Pizzas maison','B',{patepizza:.5,passata:80,mozza:90,jambon:1,champi:50,oignon:20,salade:35},'À cuire au Baisodrome, qui a un four. Compter deux fournées.'),
- M('5b',5,'Matin','Petit-déj','B',PDEJ,''),
+ M('4s',4,'Soir','Pizzas maison','B',{patepizza:.5,passata:80,mozza:85,jambon:1,champi:50,oignon:20,salade:35},'À cuire au Baisodrome, qui a un four. Compter deux fournées.'),
+ M('5b',5,'Matin','Petit-déj aux œufs','B',PDEJ,'Œufs brouillés ou au plat : 2 par personne pour ceux qui en prennent, brioche et céréales pour les autres.'),
  M('5m',5,'Midi','Wraps thon-maïs','B',{wraps:2,thon:75,mais:45,mayo:15,salade:25,tomate:60,chips:35,fruit:130,barre:1},'Tout en conserve : rien qui craint après quatre jours.',{ski:1}),
- M('5s',5,'Soir','Croziflette à la poêle','B',{crozets:90,reblo:110,lardons:70,oignon:80,creme:60,salade:40},'Cuire les crozets, revenir lardons et oignons, mélanger avec la crème, poser le reblochon et couvrir 10 min. Pas besoin de four.'),
- M('6b',6,'Matin','Petit-déj de départ','B',PDEJ,'Finir les restes et faire des sandwichs pour la route avec.')
+ M('5s',5,'Soir','Croziflette à la poêle','B',{crozets:90,reblo:100,lardons:70,oignon:80,creme:60,salade:40},'Cuire les crozets, revenir lardons et oignons, mélanger avec la crème, poser le fromage à tartiflette et couvrir 10 min. Pas besoin de four.'),
+ M('6b',6,'Matin','Petit-déj de départ','B',PDEJ,'Œufs aussi. Finir les restes et faire des sandwichs pour la route avec.')
 ];
 const SOLO={0:'Les premiers arrivés se débrouillent : rien dans le drive ni dans le total.',1:'Matin et midi, ceux qui sont déjà là se débrouillent. Le drive prend le relais le soir.'};
 const hasD=x=>x&&x.arr!=null&&x.dep!=null;
@@ -592,7 +591,7 @@ function renderRepas(){
  const total=c.tot.A+c.tot.B,mine=me&&c.share[me];
  $('#rtop').innerHTML=`<div class="card"><span class="mut">Total estimé des courses</span><div class="big">${eur(total)}</div><p class="small mut">Hors resto du 31 et alcool</p></div>
  <div class="card"><span class="mut">${me?'Ta part, '+BY[me].n:'Ta part'}</span><div class="big">${mine?eur(mine):'—'}</div><p class="small mut">${me?(mine?'Selon les repas où tu es là':'Mets tes dates pour la calculer'):'Choisis ton perso pour la voir'}</p></div>
- <div class="card"><b>Carrefour Drive, Barcelonnette</b><p class="small">Rue Pierre Groues. 9 h à 19 h 30, minimum 40 €. Fermé vendredi 1er et dimanche.</p><p class="small mut">Vu dimanche 27 : premier créneau libre mardi 29 à 9 h.</p><p><a href="https://www.carrefour.fr/magasin/market-barcelonnette/drive" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Commander sur carrefour.fr</a></p></div>`;
+ <div class="card"><b>Carrefour Drive, Barcelonnette</b><p class="small">Rue Pierre Groues. 9 h à 19 h 30, minimum 40 €. Fermé vendredi 1er et dimanche.</p><p class="small mut">Panier prêt pour mardi 29, 17 h 30 à 18 h.</p><p><a href="https://www.carrefour.fr/magasin/market-barcelonnette/drive" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Commander sur carrefour.fr</a></p></div>`;
  $('#menu').innerHTML=D.map((_,d)=>{const ms=MEALS.filter(m=>m.d===d);return `<h3 class="mday">${DN[d][0].toUpperCase()+DN[d].slice(1)}</h3>${SOLO[d]?`<p class="mut" style="margin:0 0 12px">${SOLO[d]}</p>`:''}<div class="meals">${ms.map(m=>{
   const w=c.who[m.k],on=me&&w.includes(me),cooks=PEOPLE.filter(p=>((P[p.id]||{}).cook||{})[m.k]===true),n=w.length;
   const sk=m.ski?w.filter(id=>(((P[id]||{}).act||{})[d]||[]).includes('ski')):[];
