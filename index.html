@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pra Loup · Nouvel An</title>
-<meta name="description" content="Site d'organisation d'un séjour au ski pour le Nouvel An entre amis. Chacun choisit son personnage illustré, indique ses dates de présence, choisit où dormir dans deux appartements, répond au sondage courses et boissons, s'inscrit aux activités du jour et organise le covoiturage aller et retour. Un onglet renvoie vers le Tricount du groupe pour les dépenses. Style affiche de station de ski, rouge et blanc.">
+<meta name="description" content="Site d'organisation d'un séjour au ski pour le Nouvel An entre amis. Chacun choisit son personnage illustré, indique ses dates de présence, choisit où dormir dans deux appartements, répond au sondage courses et boissons, consulte le menu et la liste de courses chiffrée, s'inscrit aux activités du jour, regarde la météo du ski et organise le covoiturage aller et retour. Un onglet renvoie vers le Tricount du groupe pour les dépenses. Style affiche de station de ski, rouge et blanc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ textarea{min-height:70px;resize:vertical}
 </header>
 <div id="status"></div>
 <nav><div class="wrap">
-  <a href="#qui">Qui es-tu ?</a><a href="#dodo">Dates &amp; dodo</a><a href="#bouffe">Bouffe &amp; boissons</a><a href="#activites">Activités</a><a href="#trajets">Trajets</a><a href="#programme">Le 31</a><a href="#depenses">Dépenses</a>
+  <a href="#qui">Qui es-tu ?</a><a href="#dodo">Dates &amp; dodo</a><a href="#bouffe">Bouffe &amp; boissons</a><a href="#repas">Repas &amp; courses</a><a href="#activites">Activités</a><a href="#meteo">Météo &amp; ski</a><a href="#trajets">Trajets</a><a href="#programme">Le 31</a><a href="#depenses">Dépenses</a>
 </div></nav>
 
 <main class="wrap">
@@ -146,6 +146,15 @@ textarea{min-height:70px;resize:vertical}
     <div class="apt f"><header><h3>Appartement Family</h3><p>6 personnes max · canapé-lit, couloir, matelas 2 places</p></header><div class="beds" id="bedsF"></div></div>
     <div class="apt b"><header><h3>Baisodrome</h3><p>L'appart loué · lit gigogne, clic-clac, superposés</p></header><div class="beds" id="bedsB"></div></div>
   </div>
+  <div class="card" style="margin-top:22px"><h3>Infos pratiques du Baisodrome</h3>
+    <ul class="todo" style="grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))">
+      <li><b>Draps et serviettes</b><span class="small mut">À apporter, le proprio l'a confirmé.</span></li>
+      <li><b>Courant coupé et froid à l'arrivée</b><span class="small mut">Les premiers remettent l'électricité et lancent le chauffage. Un chauffage d'appoint est sur place.</span></li>
+      <li><b>Clés</b><span class="small mut">À récupérer dans un resto, 400 m avant l'immeuble. Demande le nom à Mathieu : le site est public, on ne l'écrit pas ici.</span></li>
+      <li><b>Sur place</b><span class="small mut">Four, lave-vaisselle, machine à laver.</span></li>
+    </ul>
+    <p class="small mut" style="margin:14px 0 0">L'adresse et la réservation Airbnb : demande l'invitation à Mathieu.</p>
+  </div>
 </section>
 
 <style>
@@ -171,6 +180,37 @@ textarea{min-height:70px;resize:vertical}
 </section>
 
 <style>
+.rtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:22px}
+.rtop p{margin:6px 0 0}.big{font-size:34px;font-weight:800;line-height:1.1}
+.mday{margin:26px 0 10px;font-size:22px}
+.meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px;align-items:start}
+.meal{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:9px}
+.meal .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.meal .pr{flex:none;font-weight:800;font-size:18px;white-space:nowrap}
+.meal h4{margin:0;font-size:18px;line-height:1.2}
+.meal p{margin:0}.meal .mini svg{background:var(--bg)}
+.meal details{font-size:15px}.meal summary{cursor:pointer;min-height:36px;padding-top:6px;font-weight:500}
+.meal ul{margin:6px 0;padding-left:20px}
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:16px;align-items:start;margin-top:12px}
+.sl{display:grid;gap:0;margin:10px 0}.sl h4{margin:12px 0 2px}
+.sl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.sl b{white-space:nowrap}
+.warn{border-left:0;background:var(--gold);color:#222;border-radius:16px;padding:12px 16px;margin:0 0 16px}
+</style>
+<section id="repas">
+  <h2>Repas &amp; courses</h2>
+  <p class="lead">Un menu calé sur les présences, les activités et vos votes. Quantités, liste de courses et prix se recalculent dès que quelqu'un change ses dates ou touche « Je mange là ».</p>
+  <div id="diet"></div>
+  <div class="rtop" id="rtop"></div>
+  <div id="menu"></div>
+  <h3 class="mday">Les courses</h3>
+  <p class="small mut" style="margin:0;max-width:70ch">Prix estimés à la main, pas relevés en rayon : compte facilement 15 % d'écart, et le vrai ticket va dans le Tricount. Alcool non compté.</p>
+  <div class="runs" id="runs"></div>
+  <h3 class="mday">Estimation par personne</h3>
+  <div class="card"><div class="sl" id="shares" style="margin:0"></div></div>
+</section>
+
+<style>
 #actGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
 .dcard{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:18px;margin-bottom:4px}
@@ -182,6 +222,30 @@ textarea{min-height:70px;resize:vertical}
   <h2>Activités</h2>
   <p class="lead">Qui fait quoi chaque jour : ski, balade + luge (comme la dernière fois), bowling, patinoire ou chill. Touche une activité pour t'y inscrire, retouche pour te désinscrire.</p>
   <div id="actGrid"></div>
+</section>
+
+<style>
+.wx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px;align-items:start}
+.wd{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:8px}
+.wd .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.wd .t svg{width:44px;height:44px;flex:none}
+.wd p{margin:0}.vd{justify-self:start;border-radius:20px;padding:4px 14px;font-weight:700;color:#fff;background:#66756e}
+.vd.v3{background:#14714f}.vd.v2{background:#1d5f9c}.vd.v0{background:#b3261e}
+.wn{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
+.wl a{color:inherit;font-weight:700}
+</style>
+<section id="meteo">
+  <h2>Météo &amp; ski</h2>
+  <p class="lead" id="wxLead"></p>
+  <div id="wxRoad"></div>
+  <div class="wx" id="wx"></div>
+  <p class="small mut" id="wxSrc" style="margin:12px 0 22px"></p>
+  <div class="tc">
+    <div class="card wl"><h3>L'état du domaine</h3>
+      <p>Bulletin de la station du 27 décembre à 10 h 16 :</p>
+      <p><b>70 cm</b> de neige en haut (2 500 m), <b>30 cm</b> en bas (1 600 m)<br><b>37 pistes sur 51</b> ouvertes : 8 vertes, 14 bleues, 14 rouges, 1 noire<br><b>16 remontées sur 19</b> · dernière chute le 19 décembre</p>
+      <p class="small mut">Ce bloc ne se met pas à jour tout seul : <a href="https://www.hauteurdeneige.com/hauteur-de-neige/praloup.html" target="_blank" rel="noopener">bulletin du jour</a> · <a href="https://www.praloup.com/en/?p=1405" target="_blank" rel="noopener">webcams</a></p></div>
+    <div class="card"><h3>Comment lire les verdicts</h3><p class="small" style="margin-bottom:0">On regarde le ciel entre 9 h et 17 h, la neige tombée la nuit d'avant, les chutes en journée et le vent, à 2 000 m. Du soleil sur de la neige fraîche fait un jour « Top ». Une grosse chute en journée fait un jour blanc. Ça ne dit rien des avalanches : on reste sur les pistes ouvertes.</p></div>
+  </div>
 </section>
 
 <style>
@@ -223,6 +287,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="st"><time>21 h</time><span class="dot"></span><div><h3>Resto</h3><p class="mut">Dîner tous ensemble.</p></div></div>
     <div class="st"><time>Après</time><span class="dot" style="background:var(--gold)"></span><div><h3>Boîte</h3><p class="mut">Jusqu'à 2027 et au-delà.</p></div></div>
   </div>
+  <div class="card" style="margin-top:10px;margin-bottom:18px"><h3>La playlist du Nouvel An</h3><p class="mut" style="margin:6px 0 14px">Tout le monde met ses sons : le bouton ouvre Spotify et te fait rejoindre la playlist en collaborateur.</p><iframe title="Playlist du Nouvel An sur Spotify" src="https://open.spotify.com/embed/playlist/24CnGj024xHqQIUiWMABmw" width="100%" height="380" style="border:0;border-radius:14px;display:block;margin:14px 0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://open.spotify.com/playlist/24CnGj024xHqQIUiWMABmw?si=qdF48nQURZ6evQZrWZ-3uQ&amp;pt=40bfce738ada440f7e1621e7b598b1cf">Ajouter mes sons</a></div>
   <div class="card" style="margin-top:10px"><h3>Présents le 31 au soir</h3><div id="nye" class="mini" style="margin-top:10px"></div><p id="nyeN" class="mut small" style="margin:8px 0 0"></p></div>
 </section>
 
@@ -251,8 +316,8 @@ textarea{min-height:70px;resize:vertical}
       </ul>
     </div>
     <div class="card">
-      <h3>Les 33,33 € du premier appart</h3>
-      <p class="small mut" style="margin:6px 0 12px">On rembourse les frais initiaux du premier appart (33,33 € par personne) ? Si c'est oui, il faudra les ajouter dans le Tricount.</p>
+      <h3>Rembourser Julie et Julien ?</h3>
+      <p class="small mut" style="margin:6px 0 12px">Ils ne peuvent plus venir mais avaient avancé les frais initiaux du premier appart : 33,33 € chacun, soit 66,66 € à deux. Si c'est oui, il faudra les ajouter dans le Tricount.</p>
       <div id="depRemb" class="res" style="border:0;padding:0"></div>
       <button class="btn alt" type="button" data-go="bouffe" style="margin-top:14px">Voter dans le sondage</button>
     </div>
@@ -420,12 +485,12 @@ function renderBeds(){
 
 /* ---------- render: bouffe ---------- */
 const Q=[
- {k:'rembourse',t:'On rembourse les frais initiaux du premier appart ?',sub:'C\'était 33,33 € par personne.',o:[['oui','Oui, on rembourse'],['non','Non'],['discuter','À discuter']]},
+ {k:'rembourse',t:'On rembourse Julie et Julien pour le premier appart ?',sub:'Ils ne peuvent plus venir mais avaient avancé les frais initiaux : 33,33 € chacun, soit 66,66 € à deux.',o:[['oui','Oui, on les rembourse'],['non','Non'],['discuter','À discuter']]},
  {k:'courses',t:'Les courses, on fait comment ?',o:[['drive','Un gros drive pour tout le monde'],['chacun','Chacun ramène ses trucs'],['mix','Drive pour la base + chacun ses extras']]},
  {k:'boit',t:'Tu bois de l\'alcool ?',o:[['oui','Oui, carrément'],['peu','Un peu'],['non','Non']]},
  {k:'alcool',t:'Tu ramènes de l\'alcool ?',o:[['oui','Oui'],['non','Non']],txt:'Quoi ? (bières, vin, champagne, génépi…)'},
  {k:'cadeaux',t:'Tu ramènes des petites surprises à grignoter ?',o:[['oui','Oui'],['non','Non']],txt:'Quoi ? (fromages, saucisson, chocolats, spécialités de chez toi…)'},
- {k:'plats',t:'Les repas du soir qui te tentent',sub:'Que des plats faciles pour 13, presque tous sans four (pas sûr qu\'il y en ait un au Baisodrome).',multi:1,o:[['raclette','Raclette'],['fondue','Fondue savoyarde'],['chili','Chili con carne'],['pates','Pâtes géantes carbo ou bolo'],['curry','Curry de poulet et riz'],['risotto','Risotto aux champignons'],['planche','Soupe + planche fromage-charcut\''],['tartiflette','Tartiflette (four)']]},
+ {k:'plats',t:'Les repas du soir qui te tentent',sub:'Raclette et fondue, on se les garde plutôt pour le resto du 31. Sinon, que des plats faciles, presque tous sans four (il y en a un au Baisodrome).',multi:1,o:[['raclette','Raclette'],['fondue','Fondue savoyarde'],['chili','Chili con carne'],['pates','Pâtes géantes carbo ou bolo'],['curry','Curry de poulet et riz'],['risotto','Risotto aux champignons'],['planche','Soupe + planche fromage-charcut\''],['tartiflette','Tartiflette (four)']]},
  {k:'regime',t:'Allergies, régime, trucs que tu ne manges pas',free:'Ex. végé, pas de champignons…'}
 ];
 const pkey=n=>'x-'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
@@ -458,6 +523,137 @@ function renderPollRes(){
  });
  const d=$('#depRemb'),src=$('#r-rembourse');if(d&&src)d.innerHTML=src.innerHTML;
 }
+
+/* ---------- render: repas ---------- */
+/* id:[nom, taille d'un paquet, unité, conditionnement, prix estimé, rayon] */
+const ING={
+ riz:['Riz à risotto',500,'g','paquet 500 g',2.6,'Épicerie'],champi:['Champignons',500,'g','barquette 500 g',3.5,'Frais'],bouillon:['Bouillon cube',12,'','boîte de 12',1.6,'Épicerie'],
+ parm:['Parmesan râpé',200,'g','sachet 200 g',4.5,'Frais'],oignon:['Oignons',1000,'g','filet 1 kg',2.2,'Frais'],creme:['Crème liquide',500,'ml','brique 50 cl',2.4,'Frais'],
+ lardons:['Lardons',200,'g','2 x 100 g',2.6,'Frais'],pates:['Pâtes',500,'g','paquet 500 g',1.3,'Épicerie'],oeufs:['Œufs',12,'','boîte de 12',3.6,'Frais'],
+ poulet:['Filets de poulet',500,'g','barquette 500 g',7.5,'Frais'],basmati:['Riz basmati',1000,'g','paquet 1 kg',2.9,'Épicerie'],coco:['Lait de coco',400,'ml','boîte 40 cl',2.2,'Épicerie'],curry:['Curry en poudre',40,'g','pot',2,'Épicerie'],
+ crozets:['Crozets',400,'g','paquet 400 g',3.2,'Épicerie'],reblo:['Reblochon',450,'g','pièce 450 g',7.5,'Frais'],
+ patepizza:['Pâte à pizza',1,'','rouleau (2 pers.)',1.8,'Frais'],passata:['Sauce tomate',500,'g','bouteille 500 g',1.4,'Épicerie'],mozza:['Mozzarella râpée',200,'g','sachet 200 g',2.4,'Frais'],
+ jambon:['Jambon blanc',4,'tr.','4 tranches',3.2,'Frais'],wraps:['Galettes à wrap',6,'','paquet de 6',2.4,'Épicerie'],emince:['Émincés de poulet cuits',150,'g','sachet 150 g',3.2,'Frais'],ff:['Fromage à tartiner',150,'g','pot 150 g',1.7,'Frais'],
+ salade:['Salade en sachet',200,'g','sachet 200 g',1.9,'Frais'],tomate:['Tomates',1000,'g','1 kg',3.2,'Frais'],thon:['Thon en boîte',140,'g','boîte 140 g',1.9,'Épicerie'],mais:['Maïs',285,'g','boîte 285 g',1.3,'Épicerie'],mayo:['Mayonnaise',235,'g','flacon',2.2,'Épicerie'],
+ emm:['Emmental en tranches',10,'tr.','10 tranches',2.6,'Frais'],pain:['Baguettes',1,'','à la boulangerie',1.4,'Pain frais'],fruit:['Clémentines, bananes, pommes',1000,'g','1 kg',2.7,'Frais'],barre:['Barres de céréales',6,'','boîte de 6',2.1,'Épicerie'],chips:['Chips',200,'g','paquet 200 g',2,'Épicerie'],
+ brioche:['Brioche tranchée',500,'g','paquet 500 g',3,'Épicerie'],lait:['Lait',1000,'ml','brique 1 L',1.2,'Épicerie'],cafe:['Café moulu',250,'g','paquet 250 g',4,'Épicerie'],jus:['Jus d\'orange',1000,'ml','brique 1 L',2.3,'Épicerie'],conf:['Confiture',370,'g','pot',2.5,'Épicerie'],beurre:['Beurre',250,'g','plaquette 250 g',2.8,'Frais'],cer:['Céréales',500,'g','paquet 500 g',3.2,'Épicerie'],choco:['Chocolat en poudre',450,'g','boîte 450 g',3.4,'Épicerie'],
+ bacon:['Bacon',100,'g','paquet 100 g',2.2,'Frais'],yaourt:['Yaourts',8,'','pack de 8',2.8,'Frais'],
+ sauc:['Saucisson',200,'g','pièce 200 g',4,'Frais'],olive:['Olives',150,'g','sachet 150 g',2,'Épicerie'],crack:['Crackers',100,'g','paquet 100 g',1.6,'Épicerie'],houm:['Houmous',175,'g','pot 175 g',2.3,'Frais'],soda:['Sodas',1500,'ml','bouteille 1,5 L',2.2,'Épicerie']
+};
+/* fonds commun : [course, nom, prix] */
+const COMMON=[['A','Huile, sel, poivre',6],['A','Papier toilette',3.5],['B','Essuie-tout',3],['B','Sacs poubelle',2.5],['B','Liquide vaisselle, éponges, tablettes lave-vaisselle',7.5]];
+const PDEJ={brioche:80,pain:.25,beurre:15,conf:25,cer:25,lait:200,cafe:12,choco:8,jus:200,fruit:80};
+const M=(k,d,h,n,run,ing,rec,o={})=>({k,d,h,n,run,ing,rec,...o});
+const MEALS=[
+ M('0s',0,'Soir','Risotto aux champignons','A',{riz:85,champi:120,bouillon:.5,parm:25,oignon:50,creme:40,salade:35,yaourt:1},'Faire revenir oignons et champignons, ajouter le riz, puis le bouillon chaud louche par louche (18 min). Finir au parmesan et à la crème.'),
+ M('1b',1,'Matin','Petit-déj','A',PDEJ,''),
+ M('1m',1,'Midi','Sandwichs jambon-emmental','A',{pain:.6,jambon:1.5,emm:2,beurre:10,salade:20,chips:35,fruit:130,barre:1},'À préparer pendant le petit-déj et à emballer pour les pistes.',{ski:1}),
+ M('1s',1,'Soir','Curry de poulet au lait de coco','B',{poulet:150,basmati:80,coco:110,curry:4,oignon:70,yaourt:1},'Dorer oignons et poulet, ajouter curry et lait de coco, laisser mijoter 15 min. Riz à côté.'),
+ M('2b',2,'Matin','Petit-déj','B',PDEJ,''),
+ M('2m',2,'Midi','Wraps poulet-crudités','B',{wraps:2,emince:75,ff:30,salade:25,tomate:80,chips:35,fruit:130,barre:1},'Tartiner, garnir, rouler serré dans du papier alu.',{ski:1}),
+ M('2s',2,'Soir','Pâtes géantes carbo','B',{pates:125,lardons:75,oeufs:1,creme:50,parm:25,oignon:30,salade:35,yaourt:1},'Le plat le plus voté, pour la plus grosse tablée. Prévoir deux grandes casseroles.'),
+ M('3b',3,'Matin','Petit-déj','B',PDEJ,''),
+ M('3m',3,'Midi','Sandwichs jambon-crudités','B',{pain:.6,jambon:1.5,emm:1,mayo:12,tomate:70,salade:20,chips:35,fruit:130,barre:1},'Grosse journée ski : les monter tous à la chaîne le matin.',{ski:1}),
+ M('3a',3,'Apéro','Apéro du réveillon','B',{chips:30,sauc:30,olive:20,crack:25,houm:30,soda:300},'Océ pense ramener des pâtés, Leny et elle du vin ou du champagne, Mathieu du rhum.'),
+ M('3s',3,'21 h','Resto du réveillon','',{},'Raclette ou fondue, c\'est là qu\'on se les garde. Addition à part.',{resto:1}),
+ M('4m',4,'Brunch','Brunch de lendemain de boîte','B',{oeufs:2,bacon:35,brioche:80,pain:.4,beurre:15,conf:20,emm:1,lait:150,cafe:14,jus:250,fruit:150},'Remplace petit-déj et déjeuner. Ceux qui partent le 1er mangent avant la route.'),
+ M('4s',4,'Soir','Pizzas maison','B',{patepizza:.5,passata:80,mozza:90,jambon:1,champi:50,oignon:20,salade:35},'À cuire au Baisodrome, qui a un four. Compter deux fournées.'),
+ M('5b',5,'Matin','Petit-déj','B',PDEJ,''),
+ M('5m',5,'Midi','Wraps thon-maïs','B',{wraps:2,thon:75,mais:45,mayo:15,salade:25,tomate:60,chips:35,fruit:130,barre:1},'Tout en conserve : rien qui craint après quatre jours.',{ski:1}),
+ M('5s',5,'Soir','Croziflette à la poêle','B',{crozets:90,reblo:110,lardons:70,oignon:80,creme:60,salade:40},'Cuire les crozets, revenir lardons et oignons, mélanger avec la crème, poser le reblochon et couvrir 10 min. Pas besoin de four.'),
+ M('6b',6,'Matin','Petit-déj de départ','B',PDEJ,'Finir les restes et faire des sandwichs pour la route avec.')
+];
+const hasD=x=>x&&x.arr!=null&&x.dep!=null;
+function eats(id,m){const x=P[id];if(!x)return false;const o=(x.meals||{})[m.k];if(o===true||o===false)return o;if(!hasD(x))return false;
+ const t=m.k[1];
+ if(t==='b'||m.k==='4m')return x.arr<m.d&&m.d<=x.dep;
+ if(t==='m')return x.arr<m.d&&m.d<x.dep;
+ return x.arr<=m.d&&m.d<x.dep}
+const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function calcRepas(){
+ const who={},need={A:{},B:{}};let theo=0;const raw={};
+ MEALS.forEach(m=>{const w=who[m.k]=PEOPLE.filter(p=>eats(p.id,m)).map(p=>p.id);raw[m.k]=0;
+  for(const i in m.ing){need[m.run][i]=(need[m.run][i]||0)+m.ing[i]*w.length;raw[m.k]+=m.ing[i]/ING[i][1]*ING[i][4]}
+  theo+=raw[m.k]*w.length});
+ /* paquets entiers ; les restes de la course A servent à la B */
+ const packs={A:{},B:{}},tot={A:0,B:0};const up=v=>Math.ceil(v-1e-6);
+ Object.keys(ING).forEach(i=>{const a=need.A[i]||0,b=need.B[i]||0,pa=up(a/ING[i][1]),pb=Math.max(0,up((a+b)/ING[i][1])-pa);
+  if(pa)packs.A[i]=pa;if(pb)packs.B[i]=pb;tot.A+=pa*ING[i][4];tot.B+=pb*ING[i][4]});
+ if(theo)COMMON.forEach(([r,,p])=>tot[r]+=p);
+ const f=theo?(tot.A+tot.B)/theo:1,price={},share={};
+ MEALS.forEach(m=>{price[m.k]=raw[m.k]*f;who[m.k].forEach(id=>share[id]=(share[id]||0)+price[m.k])});
+ return{who,packs,tot,price,share};
+}
+function qty(v,u){if(u==='g')return v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' kg':Math.round(v)+' g';if(u==='ml')return v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' L':Math.round(v/10)+' cl';return Math.ceil(v-1e-6)+(u?' '+u:'')}
+const RUNS={A:['Lundi 28 : petite course en magasin','Pour les premiers arrivés, jusqu\'au mardi midi. À prendre en montant, avant 19 h 30.'],B:['Mardi 29 : le gros drive','Tout le reste du séjour. À commander en ligne, à retirer avant 19 h 30.']};
+function shopText(r,c){const L=[RUNS[r][0]];Object.entries(c.packs[r]).forEach(([i,n])=>L.push(`- ${n} x ${ING[i][0]} (${ING[i][3]})`));COMMON.filter(x=>x[0]===r).forEach(x=>L.push('- '+x[1]));return L.join('\n')}
+function renderRepas(){
+ const c=calcRepas(),open=new Set([...document.querySelectorAll('#menu details[open]')].map(d=>d.dataset.k));
+ const reg=PEOPLE.filter(p=>((P[p.id]||{}).food||{}).regime);
+ $('#diet').innerHTML=reg.length?`<div class="warn"><b>Allergies et régimes à vérifier avant de commander :</b> ${reg.map(p=>`${p.n} : « ${esc(P[p.id].food.regime)} »`).join(' · ')}. Le menu n'en tient pas compte tout seul.</div>`:'';
+ const total=c.tot.A+c.tot.B,mine=me&&c.share[me];
+ $('#rtop').innerHTML=`<div class="card"><span class="mut">Total estimé des courses</span><div class="big">${eur(total)}</div><p class="small mut">Hors resto du 31 et alcool</p></div>
+ <div class="card"><span class="mut">${me?'Ta part, '+BY[me].n:'Ta part'}</span><div class="big">${mine?eur(mine):'—'}</div><p class="small mut">${me?(mine?'Selon les repas où tu es là':'Mets tes dates pour la calculer'):'Choisis ton perso pour la voir'}</p></div>
+ <div class="card"><b>Carrefour Drive, Barcelonnette</b><p class="small">Rue Pierre Groues. 9 h à 19 h 30, minimum 40 €. Fermé vendredi 1er et dimanche.</p><p class="small mut">Vu dimanche 27 : premier créneau libre mardi 29 à 9 h.</p><p><a href="https://www.carrefour.fr/magasin/market-barcelonnette/drive" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Commander sur carrefour.fr</a></p></div>`;
+ $('#menu').innerHTML=D.map((_,d)=>{const ms=MEALS.filter(m=>m.d===d);return `<h3 class="mday">${DN[d][0].toUpperCase()+DN[d].slice(1)}</h3><div class="meals">${ms.map(m=>{
+  const w=c.who[m.k],on=me&&w.includes(me),cooks=PEOPLE.filter(p=>((P[p.id]||{}).cook||{})[m.k]===true),n=w.length;
+  const sk=m.ski?w.filter(id=>(((P[id]||{}).act||{})[d]||[]).includes('ski')):[];
+  return `<div class="meal"><div class="t"><div><span class="small mut">${m.h}</span><h4>${m.n}</h4></div><span class="pr">${m.resto?'':n?eur(c.price[m.k])+'<span class="small mut"> /pers.</span>':''}</span></div>
+  <div>${n?`<div class="mini">${w.map(av).join('')}</div><div class="small mut">${n} personne${n>1?'s':''}${m.resto?'':' · '+eur(c.price[m.k]*n)+' en tout'}</div>`:'<span class="nobody">Personne pour l\'instant</span>'}</div>
+  ${sk.length?`<p class="small"><b>À emporter au ski :</b> ${sk.map(id=>BY[id].n).join(', ')}</p>`:''}
+  ${m.resto?`<p class="small mut">${m.rec}</p>`:`<details data-k="${m.k}"${open.has(m.k)?' open':''}><summary>Quantités${m.rec?' et préparation':''}</summary>${m.rec?`<p>${m.rec}</p>`:''}${n?`<ul>${Object.entries(m.ing).map(([i,q])=>`<li>${ING[i][0]} : ${qty(q*n,ING[i][2])}</li>`).join('')}</ul>`:''}</details>`}
+  ${cooks.length?`<p class="small"><b>En cuisine :</b> ${cooks.map(p=>p.n).join(', ')}</p>`:''}
+  <div class="chips"><button type="button" class="chip" data-meal="${m.k}" aria-pressed="${!!on}">Je mange là</button>${m.resto?'':`<button type="button" class="chip" data-cook="${m.k}" aria-pressed="${!!(me&&cooks.some(p=>p.id===me))}">Je cuisine</button>`}</div></div>`}).join('')}</div>`}).join('');
+ $('#runs').innerHTML=['A','B'].map(r=>{const by={};Object.entries(c.packs[r]).forEach(([i,n])=>(by[ING[i][5]]=by[ING[i][5]]||[]).push([i,n]));
+  return `<div class="card"><h3>${RUNS[r][0]}</h3><p class="small mut" style="margin:6px 0">${RUNS[r][1]}</p><div class="big">${eur(c.tot[r])}</div>
+  <div class="sl">${['Frais','Épicerie','Pain frais'].filter(k=>by[k]).map(k=>`<h4>${k}${k==='Pain frais'?' (à acheter au jour le jour en station)':''}</h4>${by[k].map(([i,n])=>`<div><span>${n} x ${ING[i][0]} <span class="mut">${ING[i][3]}</span></span><b>${eur(n*ING[i][4])}</b></div>`).join('')}`).join('')}<h4>Maison</h4>${COMMON.filter(x=>x[0]===r).map(x=>`<div><span>${x[1]}</span><b>${eur(x[2])}</b></div>`).join('')}</div>
+  <button type="button" class="btn" data-copy="${r}">Copier la liste</button></div>`}).join('');
+ $('#shares').innerHTML=PEOPLE.map(p=>`<div><span>${p.n} <span class="mut">${MEALS.filter(m=>!m.resto&&c.who[m.k].includes(p.id)).length} repas</span></span><b>${c.share[p.id]?eur(c.share[p.id]):'dates ?'}</b></div>`).join('');
+}
+
+/* ---------- render: météo ---------- */
+/* secours : prévision MET Norway du 27/12, 12 h 27 [heure UTC, °C, vent m/s, nuages %, mm] */
+let WX=[["2026-12-27T13",1.8,3.0,47,0.0],["2026-12-27T14",0.6,3.2,78,0.0],["2026-12-27T15",-0.9,2.7,92,0.0],["2026-12-27T16",-3.8,1.9,86,0.0],["2026-12-27T17",-4.9,1.9,97,0.0],["2026-12-27T18",-5.4,2.1,87,0.0],["2026-12-27T19",-6.6,1.8,93,0.0],["2026-12-27T20",-7.2,1.5,65,0.0],["2026-12-27T21",-8.1,1.4,70,0.0],["2026-12-27T22",-9.1,1.4,24,0.0],["2026-12-27T23",-10.2,1.3,5,0.0],["2026-12-28T00",-11.0,1.3,9,0.0],["2026-12-28T01",-11.0,1.5,3,0.0],["2026-12-28T02",-10.8,1.6,12,0.0],["2026-12-28T03",-10.2,1.7,2,0.0],["2026-12-28T04",-9.0,1.8,2,0.0],["2026-12-28T05",-8.6,1.8,3,0.0],["2026-12-28T06",-8.4,1.8,4,0.0],["2026-12-28T07",-7.9,1.9,5,0.0],["2026-12-28T08",-6.1,2.2,38,0.0],["2026-12-28T09",-1.8,2.3,39,0.0],["2026-12-28T10",2.5,1.9,53,0.0],["2026-12-28T11",4.5,1.6,54,0.0],["2026-12-28T12",5.3,1.4,74,0.0],["2026-12-28T13",5.3,1.3,55,0.0],["2026-12-28T14",4.6,1.4,30,0.0],["2026-12-28T15",2.9,1.4,11,0.0],["2026-12-28T16",0.2,1.7,0,0.0],["2026-12-28T17",-1.3,1.7,0,0.0],["2026-12-28T18",-3.2,1.8,1,0.0],["2026-12-28T19",-4.9,1.8,1,0.0],["2026-12-28T20",-6.2,1.7,1,0.0],["2026-12-28T21",-6.9,1.7,0,0.0],["2026-12-28T22",-7.8,1.5,0,0.0],["2026-12-28T23",-8.1,1.6,0,0.0],["2026-12-29T00",-7.8,1.5,0,0.0],["2026-12-29T01",-7.7,1.6,0,0.0],["2026-12-29T02",-7.5,1.5,0,0.0],["2026-12-29T03",-6.8,1.4,0,0.0],["2026-12-29T04",-5.8,1.3,0,0.0],["2026-12-29T05",-5.3,1.3,0,0.0],["2026-12-29T06",-5.0,1.4,1,0.0],["2026-12-29T07",-5.3,1.5,1,0.0],["2026-12-29T08",-4.7,1.4,1,0.0],["2026-12-29T09",-1.5,1.2,0,0.0],["2026-12-29T10",3.1,0.8,0,0.0],["2026-12-29T11",4.9,0.5,0,0.0],["2026-12-29T12",5.2,0.6,0,0.0],["2026-12-29T13",5.0,0.8,0,0.0],["2026-12-29T14",4.3,0.8,1,0.0],["2026-12-29T15",2.2,0.5,2,0.0],["2026-12-29T16",-0.6,0.3,4,0.0],["2026-12-29T17",-2.3,0.3,4,0.0],["2026-12-29T18",-4.1,0.6,3,0.0],["2026-12-29T19",-5.5,0.7,3,0.0],["2026-12-29T20",-6.4,0.7,3,0.0],["2026-12-29T21",-6.7,0.8,13,0.0],["2026-12-29T22",-6.7,0.8,12,0.0],["2026-12-29T23",-6.6,0.7,5,0.0],["2026-12-30T00",-6.4,0.7,51,0.0],["2026-12-30T06",-5.5,0.3,84,0.0],["2026-12-30T12",3.6,1.1,90,0.1],["2026-12-30T18",-2.6,0.8,100,0.1],["2026-12-31T00",-5.1,1.1,100,4.4],["2026-12-31T06",-2.8,2.3,100,1.7],["2026-12-31T12",-3.4,3.3,96,2.9],["2026-12-31T18",-6.9,2.2,100,2.2],["2027-01-01T00",-7.9,2.0,100,0.2],["2027-01-01T06",-9.5,1.4,100,0.4],["2027-01-01T12",-5.4,1.6,100,7.0],["2027-01-01T18",-5.7,1.3,100,12.6],["2027-01-02T00",-7.8,1.4,100,2.6],["2027-01-02T06",-9.8,1.4,100,0.1],["2027-01-02T12",-7.9,1.4,10,0.0],["2027-01-02T18",-14.5,0.8,10,0.0],["2027-01-03T00",-21.7,0.9,0,0.0],["2027-01-03T06",-23.8,1.1,0,0.0],["2027-01-03T12",-7.3,1.2,2,0.0],["2027-01-03T18",-15.1,1.5,30,0.0]],wxLive=null;
+const VD=['Compliqué','Correct','Bien','Top'];
+function wxDays(){
+ const start=Date.UTC(2026,11,28);
+ return D.map((_,d)=>{const day=[],o={night:0,fall:0,prev:0};
+  WX.forEach(([t,T,v,c,p])=>{const h=(Date.parse(t+':00:00Z')+36e5-start)/36e5-d*24; /* heure locale, relative au jour d */
+   if(h>=-5&&h<7)o.night+=p;else if(h>=7&&h<19)o.fall+=p;else if(h>=-29&&h<-5)o.prev+=p;
+   if(h>=9&&h<=17)day.push([T,v,c]);if(h>=6&&h<=9)o.am=Math.min(o.am??99,T)});
+  if(!day.length)return null;
+  o.max=Math.max(...day.map(x=>x[0]));if(o.am==null)o.am=Math.min(...day.map(x=>x[0]));o.wind=Math.max(...day.map(x=>x[1]))*3.6;o.cloud=day.reduce((a,x)=>a+x[2],0)/day.length;
+  let s=o.cloud<30?3:o.cloud<70?2:1;
+  if(o.fall>6)s-=2;else if(o.fall>1.5)s-=1;
+  if(o.night>=5)s+=1;if(o.wind>50)s-=2;else if(o.wind>30)s-=1;
+  o.s=s;o.v=Math.max(0,Math.min(3,s));
+  const fresh=o.night+(o.prev>=5?o.prev:0);
+  o.why=[o.fall>6?'grosses chutes en journée, jour blanc':o.fall>1.5?'neige en journée, visibilité moyenne':o.cloud<30?'grand soleil':o.cloud<70?'belles éclaircies':'ciel couvert',fresh>=5&&o.fall<=6?'neige fraîche de la veille':'',o.wind>30?'vent':'',o.am<-15?'très froid le matin':''].filter(Boolean).join(', ');
+  return o});
+}
+function wxIcon(o){const sun='<circle cx="16" cy="16" r="8" fill="#ffc22e"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3" stroke="#ffc22e" stroke-width="2.5" stroke-linecap="round"/>',cl='<path d="M13 32a8 8 0 0 1 1-16 11 11 0 0 1 20 3 6.500 6.500 0 0 1 0 13Z" fill="#9fb1a9"/>',sn='<path d="M15 37v5M24 37v5M33 37v5M12.500 39.500h5M21.500 39.500h5M30.500 39.500h5" stroke="#4a9bd8" stroke-width="2" stroke-linecap="round"/>';
+ return `<svg viewBox="0 0 44 44" aria-hidden="true">${o.fall>1.5?cl+sn:o.cloud<30?`<g transform="translate(6 6)">${sun}</g>`:o.cloud<70?sun+cl:cl}</svg>`}
+const cm=n=>Math.round(n)+' cm';
+function renderWx(){
+ const w=wxDays(),ok=w.map((o,i)=>[o,i]).filter(x=>x[0]);
+ const best=ok.filter(([o])=>o.v===3),bad=ok.filter(([o])=>o.v===0),names=a=>a.map(([,i])=>DN[i]).join(', ').replace(/, ([^,]*)$/,' et $1');
+ $('#wxLead').textContent=(best.length?`Meilleurs jours pour rider : ${names(best)}.`:'Pas de journée parfaite en vue pour l\'instant.')+(bad.length?` À éviter si on veut y voir quelque chose : ${names(bad)}.`:'');
+ const road=ok.filter(([o])=>o.night+o.fall>=6).map(([o,i])=>{const m=PEOPLE.filter(p=>{const x=P[p.id]||{};return x.arr===i||x.dep===i}).map(p=>p.n);return m.length?`<b>${DN[i]}</b>, environ ${cm(o.night+o.fall)} annoncés, et ${m.join(', ')} ${m.length>1?'prennent':'prend'} la route`:''}).filter(Boolean);
+ $('#wxRoad').innerHTML=road.length?`<div class="warn"><b>Attention à la route :</b> ${road.join(' ; ')}. Chaînes ou pneus neige obligatoires dans la voiture.</div>`:'';
+ $('#wx').innerHTML=w.map((o,i)=>{const ids=PEOPLE.filter(p=>((((P[p.id]||{}).act)||{})[i]||[]).includes('ski')).map(p=>p.id);
+  return `<div class="wd"><div class="t"><h3>${DN[i][0].toUpperCase()+DN[i].slice(1)}</h3>${o?wxIcon(o):''}</div>${o?`<span class="vd v${o.v}">${VD[o.v]}</span><p>${o.why[0].toUpperCase()+o.why.slice(1)}</p><div class="wn"><span>${Math.round(o.am)}° le matin, ${Math.round(o.max)}° max</span><span>Vent ${Math.round(o.wind)} km/h</span><span>Neige : ${o.night>=.5?cm(o.night)+' la nuit':'rien la nuit'}${o.fall>=.5?', '+cm(o.fall)+' en journée':''}</span></div>`:'<p class="mut">Journée passée ou pas encore prévue</p>'}
+  <div><div class="mini">${ids.map(av).join('')}</div><span class="small mut">${ids.length?ids.length+' au ski':'Personne au ski pour l\'instant'}</span></div>
+  <button type="button" class="chip" data-act="ski" data-aday="${i}" aria-pressed="${!!(me&&ids.includes(me))}" style="justify-self:start">Je ride ce jour-là</button></div>`}).join('');
+ $('#wxSrc').innerHTML=(wxLive?'Prévision mise à jour en direct ('+wxLive+')':'Prévision enregistrée le 27 décembre à midi')+', pour 2 000 m d\'altitude. Les chutes sont des ordres de grandeur, surtout au-delà de trois jours. Données : <a href="https://www.met.no/en" target="_blank" rel="noopener" style="color:inherit">MET Norway</a>.';
+}
+async function loadWx(){try{
+ const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=44.355&lon=6.59&altitude=2000');if(!r.ok)return;
+ const j=await r.json(),n=[];
+ j.properties.timeseries.forEach(t=>{const i=t.data.instant.details,a=t.data.next_1_hours||t.data.next_6_hours;if(a)n.push([t.time.slice(0,13),i.air_temperature,i.wind_speed,i.cloud_area_fraction,a.details.precipitation_amount||0])});
+ if(n.length<8||n.some(x=>x.slice(1).some(v=>typeof v!=='number')))return;
+ /* garder les heures déjà passées de l'ancienne prévision */
+ WX=[...WX.filter(x=>x[0]<n[0][0]),...n];wxLive=new Date(j.properties.meta.updated_at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});renderWx();renderAct();
+}catch(e){}}
 
 /* ---------- render: trajets ---------- */
 const MODES=[['voiture','En voiture, je conduis'],['passager','Je cherche une place en covoit'],['train','En train'],['bus','En bus'],['autre','Autre']];
@@ -509,10 +705,10 @@ let legTab='out';
 
 /* ---------- render: activités ---------- */
 const ACTS=[['ski','Ski / snow'],['luge','Balade + luge'],['bowling','Bowling'],['patin','Patinoire'],['chill','Chill à l\'appart']];
-function renderAct(){
+function renderAct(){const wd=wxDays();
  $('#actGrid').innerHTML=D.map((d,i)=>{
   const here=PEOPLE.filter(p=>{const x=P[p.id];return x&&x.arr!=null&&x.dep!=null&&i>=x.arr&&i<=x.dep}).length;
-  return `<div class="dcard"><div class="dh"><b>${DN[i]}</b><span class="small mut">${i===3?'Réveillon le soir · ':''}${here} présent${here>1?'s':''}</span></div>${ACTS.map(([k,lb])=>{
+  return `<div class="dcard"><div class="dh"><b>${DN[i]}</b><span class="small mut">${wd[i]?'Ski : '+VD[wd[i].v].toLowerCase()+' · ':''}${i===3?'Réveillon le soir · ':''}${here} présent${here>1?'s':''}</span></div>${ACTS.map(([k,lb])=>{
    const ids=PEOPLE.filter(p=>((((P[p.id]||{}).act)||{})[i]||[]).includes(k)).map(p=>p.id);
    const on=me&&ids.includes(me);
    return `<div class="ar"><button type="button" class="chip" data-act="${k}" data-aday="${i}" aria-pressed="${!!on}">${lb}${ids.length?' · '+ids.length:''}</button><div class="mini">${ids.map(av).join('')}</div></div>`}).join('')}</div>`}).join('');
@@ -524,13 +720,13 @@ function renderNye(){const ids=PEOPLE.filter(p=>nightsOf(P[p.id]).includes(3)).m
 /* ---------- refresh ---------- */
 function fillFocused(){ /* keeps focused fields intact */ }
 function renderAll(full){
- renderGrid();renderMe();renderPlan();renderBeds();renderNye();renderCars();renderAct();
+ renderGrid();renderMe();renderPlan();renderBeds();renderNye();renderCars();renderWx();renderAct();renderRepas();
  const a=document.activeElement;const typing=a&&(a.matches('input,textarea,select'));
  if(full||!typing||refocus){renderPollForm();renderTripForm();if(refocus){refocus=false;const i=$('#newPlat');if(i)i.focus()}}else{renderPollRes()}
 }
 
 /* ---------- routing ---------- */
-const TABS=['qui','dodo','bouffe','activites','trajets','programme','depenses'];
+const TABS=['qui','dodo','bouffe','repas','activites','meteo','trajets','programme','depenses'];
 function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:(me?'dodo':'qui');
  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));}
@@ -561,6 +757,9 @@ document.addEventListener('click',e=>{
  if(t.dataset.ride!=null){const tr={...(mine().trip||{})},k=K[t.dataset.leg];
   if(t.dataset.leg==='back'&&!tr.backMode){const g=leg(tr,'back');tr.backSeats=g.seats??''}
   tr[k.mode]='passager';tr[k.with]=t.dataset.ride;save({trip:tr});return}
+ if(t.dataset.meal||t.dataset.cook){if(!me){location.hash='qui';toast('Choisis d\'abord ton perso');return}
+  const k=t.dataset.meal||t.dataset.cook,on=t.getAttribute('aria-pressed')==='true';save(t.dataset.meal?{meals:{[k]:!on}}:{cook:{[k]:!on}});return}
+ if(t.dataset.copy){navigator.clipboard.writeText(shopText(t.dataset.copy,calcRepas())).then(()=>toast('Liste copiée'),()=>toast('Copie impossible ici'));return}
  if(t.dataset.act){if(!me){location.hash='qui';toast('Choisis d\'abord ton perso');return}const i=t.dataset.aday,a={...(mine().act||{})},l=new Set(a[i]||[]);l.has(t.dataset.act)?l.delete(t.dataset.act):l.add(t.dataset.act);a[i]=[...l];save({act:a});return}
 });
 let refocus=false;
@@ -579,7 +778,7 @@ document.addEventListener('change',e=>{
 const now=new Date(),start=new Date(2026,11,28),days=Math.ceil((start-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
 $('#cd').textContent=days>1?`J-${days}`:days===1?'c\'est demain':days===0?'c\'est aujourd\'hui':'on y est';
 
-route();renderAll(true);
+route();renderAll(true);loadWx();
 
 /* ---------- db (Firebase) ---------- */
 (()=>{
